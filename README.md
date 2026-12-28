@@ -60,6 +60,19 @@ Any future values must be configured through the project's approved secret-manag
 2. **Phase 2 — Content infrastructure:** approved backend configuration, persistence, storage and protected administration.
 3. **Phase 3 — Album experience:** real photographs, gallery interactions and approved visitor features.
 
+## Validation
+
+The repository includes scripts for linting, unit tests and a production build. GitHub Actions runs all three checks on pushes and pull requests targeting `main` or `phase-1/**`. A green workflow is required before considering this phase validated.
+
+Run locally with Bun:
+
+```sh
+bun install
+bun run lint
+bun run test
+bun run build
+```
+
 ## GitHub synchronization
 
-No GitHub connection was created by this change. Lovable Git sync creates a new private repository and cannot attach an existing repository. To keep the exact repository above, download this project's codebase and push it to that repository using your own local Git credentials; do not use a flow that creates another repository.
+This project uses the existing repository above as its source of truth. Work should be done on short-lived feature branches and merged into `main` only after review and successful checks. Do not create a duplicate repository or rewrite published history. The Lovable project remains connected to this repository; changes pushed here may sync back to Lovable.
