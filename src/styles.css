@@ -95,6 +95,14 @@
   background-image: radial-gradient(ellipse at 75% 20%, oklch(0.72 0.09 42 / 20%), transparent 55%);
 }
 
+@utility photo-placeholder-surface {
+  background-color: oklch(0.91 0.018 78);
+  background-image:
+    linear-gradient(135deg, oklch(0.94 0.02 75 / 70%), transparent 55%),
+    radial-gradient(ellipse at 72% 24%, oklch(0.83 0.055 45 / 42%), transparent 48%),
+    linear-gradient(35deg, oklch(0.86 0.035 325 / 20%), transparent 52%);
+}
+
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
