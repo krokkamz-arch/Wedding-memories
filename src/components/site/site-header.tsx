@@ -36,10 +36,18 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Navegação principal">
-          <Link to="/" className={navigationLinkClass}>Início</Link>
-          <Link to="/" hash="historia" className={navigationLinkClass}>História</Link>
-          <Link to="/" hash="memorias" className={navigationLinkClass}>Memórias</Link>
-          <Link to="/galeria" className={navigationLinkClass}>Galeria</Link>
+          <Link to="/" className={navigationLinkClass}>
+            Início
+          </Link>
+          <Link to="/" hash="historia" className={navigationLinkClass}>
+            História
+          </Link>
+          <Link to="/" hash="memorias" className={navigationLinkClass}>
+            Memórias
+          </Link>
+          <Link to="/galeria" className={navigationLinkClass}>
+            Galeria
+          </Link>
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -58,7 +66,11 @@ export function SiteHeader() {
             onClick={() => setMenuOpen((open) => !open)}
             className="inline-flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring md:hidden"
           >
-            {menuOpen ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
+            {menuOpen ? (
+              <X aria-hidden="true" className="size-4" />
+            ) : (
+              <Menu aria-hidden="true" className="size-4" />
+            )}
           </button>
         </div>
       </div>
