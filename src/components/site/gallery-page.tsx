@@ -38,7 +38,7 @@ export function GalleryPage() {
                   O álbum, <span className="italic text-primary">por momentos.</span>
                 </h1>
                 <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground sm:mt-7 sm:text-base sm:leading-8">
-                  Cada capítulo guarda uma parte diferente do nosso dia. Escolha um momento e percorra a celebração ao seu ritmo.
+                  Cada capítulo representa uma parte diferente do nosso dia. As fotografias serão organizadas aqui para tornar cada memória fácil de encontrar.
                 </p>
               </div>
               <div className="flex items-center gap-3 border-t border-border pt-4 md:min-w-44 md:border-l md:border-t-0 md:pl-5 md:pt-0">
