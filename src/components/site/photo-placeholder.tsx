@@ -10,16 +10,12 @@ type PhotoPlaceholderProps = {
 export function PhotoPlaceholder({ label, className }: PhotoPlaceholderProps) {
   return (
     <div className={cn("relative isolate overflow-hidden border border-border bg-card", className)}>
-      <div aria-hidden="true" className="absolute inset-3 border border-foreground/10 sm:inset-4" />
-      <div className="relative z-10 flex h-full flex-col items-center justify-center gap-3 px-6 py-10 text-center">
-        <span className="flex size-11 items-center justify-center rounded-full border border-primary/35 text-primary">
-          <ImageIcon aria-hidden="true" className="size-5" strokeWidth={1.25} />
+      <div aria-hidden="true" className="absolute inset-0 photo-placeholder-surface" />
+      <div className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-2.5 bg-gradient-to-t from-foreground/55 to-transparent px-4 pb-4 pt-12 text-primary-foreground sm:px-5 sm:pb-5">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/45 bg-black/10">
+          <ImageIcon aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
         </span>
-        <p className="text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-foreground/50">
-          Espaço reservado
-        </p>
-        <p className="max-w-64 font-display text-lg leading-snug text-foreground/85">{label}</p>
-        <p className="text-xs leading-5 text-foreground/45">Fotografia a adicionar</p>
+        <p className="text-[0.55rem] font-semibold uppercase tracking-[0.16em]">{label}</p>
       </div>
     </div>
   );
