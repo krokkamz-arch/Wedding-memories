@@ -1,29 +1,65 @@
-# Welcome to your Lovable project
+# Wedding Memories
 
-This project was built with [Lovable](https://lovable.dev).
+Premium, cinematic digital wedding album for **Juvenal Nandza & Amina Cassela**, wedding date: **12 December 2026**. The public experience is written in Portuguese (Mozambique/European Portuguese).
 
-## Build with Lovable
+**Existing repository:** https://github.com/krokkamz-arch/Wedding-memories.git
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+## Current status — Phase 1
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- Responsive public homepage with hero, editable-looking story copy, five gallery categories, featured-memory placeholders and footer.
+- Neutral, clearly labelled visual placeholders; no invented wedding photography.
+- Public gallery structure at `/galeria` and a reserved, non-functional future area at `/admin`.
+- No database, authentication, storage, uploads, ZIP downloads, analytics or working admin features.
+- Not published or deployed.
 
-## Development
+## Stack
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+- TanStack Start + TanStack Router
+- React 19 + TypeScript
+- Tailwind CSS v4
+- Playfair Display and DM Sans (Google Fonts)
+- Vitest + Testing Library
+
+## Local setup
+
+Requirements: Bun and a modern browser.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
 ```
 
-## Built with
+Useful checks:
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+```sh
+bun run lint
+bun run test
+bun run build
+```
+
+## Environment variables
+
+Phase 1 requires **no environment variables**. No secrets or credential values belong in source code.
+
+Planned Phase 2 names, documented here without values and **not configured**:
+
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+
+Any future values must be configured through the project's approved secret-management flow.
+
+## Routes
+
+- `/` — public editorial homepage
+- `/galeria` — gallery category structure with neutral placeholders
+- `/admin` — reserved future area; no authentication or admin functionality
+
+## Phase roadmap
+
+1. **Phase 1 — Foundation:** application shell, design tokens, reusable components, public homepage and route structure.
+2. **Phase 2 — Content infrastructure:** approved backend configuration, persistence, storage and protected administration.
+3. **Phase 3 — Album experience:** real photographs, gallery interactions and approved visitor features.
+
+## GitHub synchronization
+
+No GitHub connection was created by this change. Lovable Git sync creates a new private repository and cannot attach an existing repository. To keep the exact repository above, download this project's codebase and push it to that repository using your own local Git credentials; do not use a flow that creates another repository.

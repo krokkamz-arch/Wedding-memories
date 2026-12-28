@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Keep Phase 1 frontend-only: Supabase, authentication, storage, uploads, ZIP downloads, analytics, publishing and working admin behaviour are deferred to later phases.
+- Keep shared wedding content in `src/lib/wedding-content.ts` and reusable public presentation components in `src/components/site/` so later gallery and admin phases can reuse them.
