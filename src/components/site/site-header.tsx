@@ -6,13 +6,23 @@ const navigationLinkClass =
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-[4.6rem] max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 lg:px-14">
-        <Link to="/" aria-label="Wedding Memories — página inicial" className="group flex min-w-0 items-center gap-3 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-display text-sm text-primary-foreground transition-transform group-hover:rotate-[-8deg]">J<span className="mx-0.5 text-primary-foreground/60">&</span>A</span>
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur-xl">
+      <div className="mx-auto flex h-[4.15rem] max-w-[90rem] items-center justify-between gap-3 px-4 sm:h-[4.6rem] sm:gap-4 sm:px-8 lg:px-14">
+        <Link
+          to="/"
+          aria-label="Wedding Memories — página inicial"
+          className="group flex min-w-0 items-center gap-2.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-3"
+        >
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary font-display text-[0.78rem] text-primary-foreground transition-transform group-hover:rotate-[-8deg] sm:size-10 sm:text-sm">
+            J<span className="mx-0.5 text-primary-foreground/60">&</span>A
+          </span>
           <span className="min-w-0">
-            <span className="block truncate text-[0.55rem] font-bold uppercase tracking-[0.25em] text-muted-foreground">Wedding Memories</span>
-            <span className="block truncate font-display text-lg leading-tight text-foreground">Juvenal & Amina</span>
+            <span className="block truncate text-[0.48rem] font-bold uppercase tracking-[0.2em] text-muted-foreground sm:text-[0.55rem] sm:tracking-[0.25em]">
+              Wedding Memories
+            </span>
+            <span className="block truncate font-display text-[0.98rem] leading-tight text-foreground sm:text-lg">
+              Juvenal & Amina
+            </span>
           </span>
         </Link>
         <nav className="hidden items-center gap-8 md:flex" aria-label="Navegação principal">
@@ -21,8 +31,11 @@ export function SiteHeader() {
           <Link to="/" hash="memorias" className={navigationLinkClass}>Memórias</Link>
           <Link to="/galeria" className={navigationLinkClass}>Galeria</Link>
         </nav>
-        <Link to="/galeria" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-[0.6rem] font-bold uppercase tracking-[0.13em] text-primary-foreground transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:px-5">
-          Abrir álbum <ArrowUpRight aria-hidden="true" className="size-3.5" />
+        <Link
+          to="/galeria"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[0.55rem] font-bold uppercase tracking-[0.1em] text-primary-foreground transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:gap-2 sm:px-5 sm:text-[0.6rem] sm:tracking-[0.13em]"
+        >
+          Ver álbum <ArrowUpRight aria-hidden="true" className="size-3.5" />
         </Link>
       </div>
     </header>
