@@ -25,15 +25,15 @@ export function HomePage() {
             width={1216}
             height={1824}
             fetchPriority="high"
-            className="absolute inset-0 h-full w-full object-cover object-[center_43%]"
+            className="cinematic-image absolute inset-0 h-full w-full object-cover object-[center_43%]"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,14,24,0.08)_0%,rgba(23,14,24,0.04)_34%,rgba(23,14,24,0.45)_62%,rgba(23,14,24,0.88)_100%)]"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,15,0.08)_0%,rgba(10,19,15,0.05)_34%,rgba(10,19,15,0.48)_62%,rgba(10,19,15,0.9)_100%)]"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(90deg,rgba(23,14,24,0.26)_0%,transparent_72%)]"
+            className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,19,15,0.28)_0%,transparent_72%)]"
           />
           <div
             aria-hidden="true"
@@ -89,7 +89,17 @@ export function HomePage() {
           <div aria-hidden="true" className="absolute bottom-0 right-6 hidden h-24 w-px bg-gradient-to-b from-white/0 via-white/60 to-white/0 sm:right-10 sm:block lg:right-16" />
         </section>
 
-        <section id="historia" className="scroll-mt-20 bg-secondary text-secondary-foreground">
+        <div aria-label="Juvenal e Amina, 12 de Dezembro de 2026" className="overflow-hidden border-y border-accent/15 bg-primary py-4 text-primary-foreground">
+          <div aria-hidden="true" className="editorial-marquee-track">
+            {Array.from({ length: 4 }, (_, index) => (
+              <span key={index} className="flex shrink-0 items-center gap-7 px-5 font-display text-lg italic tracking-wide sm:gap-10 sm:px-8 sm:text-xl">
+                Juvenal & Amina <span className="text-accent">✳</span> 12 de Dezembro de 2026 <span className="text-accent">✳</span> Um dia para sempre
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <section id="historia" className="motion-reveal scroll-mt-20 bg-secondary text-secondary-foreground">
           <div className="mx-auto grid max-w-[90rem] gap-8 px-5 py-16 sm:gap-12 sm:px-8 sm:py-24 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24 lg:px-14 lg:py-28">
             <div>
               <p className="text-[0.58rem] font-bold uppercase tracking-[0.25em] text-secondary-foreground/55 sm:text-[0.62rem] sm:tracking-[0.28em]">
@@ -111,7 +121,7 @@ export function HomePage() {
           </div>
         </section>
 
-        <section id="galeria" className="scroll-mt-20">
+        <section id="galeria" className="motion-reveal scroll-mt-20">
           <div className="mx-auto max-w-[90rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-14 lg:py-28">
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
               <SectionHeading
@@ -137,7 +147,7 @@ export function HomePage() {
           </div>
         </section>
 
-        <section id="memorias" className="border-t border-border bg-accent/45">
+        <section id="memorias" className="motion-reveal border-t border-border bg-accent/35">
           <div className="mx-auto grid max-w-[90rem] gap-9 px-5 py-16 sm:gap-12 sm:px-8 sm:py-24 lg:grid-cols-[0.7fr_1.3fr] lg:px-14 lg:py-28">
             <div>
               <p className="text-[0.58rem] font-bold uppercase tracking-[0.23em] text-primary sm:text-[0.62rem] sm:tracking-[0.25em]">
