@@ -58,24 +58,19 @@ export function GalleryPage() {
             </div>
             <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-4 lg:gap-x-7 lg:gap-y-16">
               {galleryCategories.map((category, index) => (
-                <button
-                  key={category.title}
-                  type="button"
-                  aria-pressed={activeChapter === category.title}
-                  onClick={() => setActiveChapter((current) => current === category.title ? null : category.title)}
-                  className={`group min-w-0 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 ${cardLayouts[index]} ${activeChapter === category.title ? "rounded-xl outline outline-2 outline-primary outline-offset-4" : ""}`}
-                >
-                  <GalleryCategoryCard {...category} tone={index} />
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-[0.55rem] font-bold uppercase tracking-[0.16em] text-primary">
-                    {activeChapter === category.title ? "Capítulo seleccionado" : "Explorar capítulo"}
-                    <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                  </span>
-                </button>
+                <div key={category.title} className={cardLayouts[index]}>
+                  <GalleryCategoryCard
+                    {...category}
+                    tone={index}
+                    selected={activeChapter === category.title}
+                    onSelect={() => setActiveChapter((current) => current === category.title ? null : category.title)}
+                  />
+                </div>
               ))}
             </div>
 
             {selectedChapter ? (
-              <section aria-live="polite" className="mt-12 overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-[0_18px_60px_-42px_rgba(49,24,45,0.45)] sm:mt-16">
+              <section aria-live="polite" className="chapter-panel-enter mt-12 overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-[0_24px_70px_-46px_rgba(20,35,27,0.5)] sm:mt-16">
                 <div className="grid gap-5 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
                   <div>
                     <p className="text-[0.58rem] font-bold uppercase tracking-[0.2em] text-primary">Capítulo {selectedChapter.number}</p>
