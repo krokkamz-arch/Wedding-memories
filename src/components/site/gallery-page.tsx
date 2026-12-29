@@ -23,19 +23,19 @@ export function GalleryPage() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
       <main>
-        <section className="relative overflow-hidden border-b border-border">
+        <section className="relative overflow-hidden border-b border-border bg-secondary text-secondary-foreground">
           <div aria-hidden="true" className="hero-glow pointer-events-none absolute inset-0" />
           <div className="relative mx-auto max-w-[90rem] px-5 pb-12 pt-8 sm:px-8 sm:pb-20 sm:pt-12 lg:px-14 lg:pb-24 lg:pt-16">
-            <Link to="/" className="inline-flex items-center gap-2 text-[0.6rem] font-bold uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+            <Link to="/" className="inline-flex items-center gap-2 text-[0.6rem] font-bold uppercase tracking-[0.18em] text-secondary-foreground/65 transition-colors hover:text-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
               <ArrowLeft aria-hidden="true" className="size-3.5" /> Voltar ao início
             </Link>
             <div className="mt-12 grid gap-8 md:mt-16 md:grid-cols-[1fr_auto] md:items-end">
               <div className="max-w-3xl">
-                <p className="text-[0.6rem] font-bold uppercase tracking-[0.24em] text-primary sm:text-xs">O arquivo da celebração · 12.12.2026</p>
+                <p className="text-[0.6rem] font-bold uppercase tracking-[0.24em] text-accent sm:text-xs">O arquivo da celebração · 12.12.2026</p>
                 <h1 className="mt-5 font-display text-[clamp(3rem,10vw,6.8rem)] leading-[0.92] tracking-[-0.055em]">
-                  O álbum, <span className="italic text-primary">por momentos.</span>
+                  O álbum, <span className="italic text-accent">por momentos.</span>
                 </h1>
-                <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground sm:mt-7 sm:text-base sm:leading-8">
+                <p className="mt-5 max-w-xl text-sm leading-7 text-secondary-foreground/70 sm:mt-7 sm:text-base sm:leading-8">
                   Cada capítulo representa uma parte diferente do nosso dia. Escolha um momento para conhecer o seu espaço no álbum.
                 </p>
               </div>
@@ -50,7 +50,7 @@ export function GalleryPage() {
           </div>
         </section>
 
-        <section aria-label="Capítulos do álbum">
+        <section aria-label="Capítulos do álbum" className="motion-reveal">
           <div className="mx-auto max-w-[90rem] px-5 py-12 sm:px-8 sm:py-20 lg:px-14 lg:py-24">
             <div className="mb-8 flex items-center justify-between gap-4 border-b border-border pb-4">
               <p className="text-[0.58rem] font-bold uppercase tracking-[0.2em] text-muted-foreground sm:text-[0.65rem]">Percorrer a celebração</p>
