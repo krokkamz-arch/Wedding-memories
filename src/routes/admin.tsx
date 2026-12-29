@@ -1,53 +1,377 @@
-import { ArrowLeft, Settings2 } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  FolderOpen,
+  Images,
+  KeyRound,
+  LoaderCircle,
+  LogOut,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+
+type GalleryCategory = Tables<"gallery_categories">;
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "Administração — Wedding Memories" },
-      { name: "description", content: "Área reservada para uma fase futura do Wedding Memories." },
-      { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Administração — Wedding Memories" },
-      { property: "og:description", content: "Área reservada para uma fase futura." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "description", content: "Área privada de gestão do álbum Wedding Memories." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: AdminPage,
 });
 
 function AdminPage() {
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
-      <main className="mx-auto flex min-h-[65vh] max-w-7xl items-center px-5 py-20 sm:px-8 lg:px-12">
-        <div className="max-w-2xl">
-          <span className="flex size-12 items-center justify-center border border-primary/35 text-primary">
-            <Settings2 aria-hidden="true" className="size-5" strokeWidth={1.4} />
-          </span>
-          <p className="mt-8 text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-primary">
-            Fase futura
-          </p>
-          <h1 className="mt-4 font-display text-5xl leading-tight tracking-[-0.02em] sm:text-6xl">
-            Administração
-          </h1>
-          <p className="mt-6 text-base leading-8 text-foreground/65">
-            Esta área está reservada para a futura gestão do álbum. A Fase 1 não inclui
-            autenticação, carregamento de fotografias ou ferramentas de administração.
-          </p>
-          <Link
-            to="/"
-            className="mt-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            Voltar ao início
-          </Link>
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [userId, setUserId] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [photoCount, setPhotoCount] = useState(0);
+  const [publishedCount, setPublishedCount] = useState(0);
+  const [categories, setCategories] = useState<GalleryCategory[]>([]);
+
+  useEffect(() => {
+    let active = true;
+
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) setErrorMessage("Não foi possível verificar a sessão. Tente novamente.");
+      setUserId(data.session?.user.id ?? null);
+      setIsLoading(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUserId(session?.user.id ?? null);
+      setIsAdmin(null);
+      setErrorMessage("");
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    if (!userId) {
+      setIsAdmin(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    setIsLoading(true);
+    void (async () => {
+      const { data: allowed, error } = await supabase.rpc("has_role", {
+        _user_id: userId,
+        _role: "admin",
+      });
+
+      if (!active) return;
+
+      if (error || !allowed) {
+        setIsAdmin(false);
+        setIsLoading(false);
+        if (error) setErrorMessage("Não foi possível validar as permissões desta conta.");
+        return;
+      }
+
+      setIsAdmin(true);
+      const [allPhotos, publicPhotos, categoryResult] = await Promise.all([
+        supabase.from("gallery_photos").select("id", { count: "exact", head: true }),
+        supabase
+          .from("gallery_photos")
+          .select("id", { count: "exact", head: true })
+          .eq("is_published", true),
+        supabase
+          .from("gallery_categories")
+          .select("*")
+          .order("sort_order", { ascending: true }),
+      ]);
+
+      if (!active) return;
+      setPhotoCount(allPhotos.count ?? 0);
+      setPublishedCount(publicPhotos.count ?? 0);
+      if (categoryResult.data) setCategories(categoryResult.data);
+      if (allPhotos.error || publicPhotos.error || categoryResult.error) {
+        setErrorMessage("O acesso está autorizado, mas alguns dados não puderam ser carregados.");
+      }
+      setIsLoading(false);
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErrorMessage("");
+    setIsSubmitting(true);
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+
+    if (error) {
+      setErrorMessage("Não foi possível iniciar sessão. Verifique os dados de acesso.");
+    } else {
+      setPassword("");
+    }
+    setIsSubmitting(false);
+  }
+
+  async function handleLogout() {
+    setErrorMessage("");
+    const { error } = await supabase.auth.signOut();
+    if (error) setErrorMessage("Não foi possível terminar a sessão. Tente novamente.");
+  }
+
+  if (isLoading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#f3f1e9] px-6 text-[#183b2e]">
+        <div className="flex items-center gap-3 text-sm">
+          <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
+          A verificar acesso seguro…
         </div>
       </main>
-      <SiteFooter />
-    </div>
+    );
+  }
+
+  if (!userId || !isAdmin) {
+    const signedInWithoutAccess = Boolean(userId) && isAdmin === false;
+
+    return (
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f3f1e9] px-5 py-12 text-[#183b2e]">
+        <div className="pointer-events-none absolute -right-28 -top-32 size-[28rem] rounded-full bg-[#d8c9a7]/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 -left-32 size-[30rem] rounded-full bg-[#315b45]/10 blur-3xl" />
+
+        <section className="relative w-full max-w-md border border-[#d8d3c5] bg-[#fbfaf6]/95 px-7 py-9 shadow-[0_28px_90px_-55px_rgba(24,59,46,0.45)] sm:px-10 sm:py-11">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-[#56705f] transition-colors hover:text-[#183b2e]"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            Voltar ao álbum
+          </Link>
+
+          <div className="mt-10 flex size-12 items-center justify-center border border-[#c5b58e] text-[#8a7448]">
+            <ShieldCheck className="size-5" strokeWidth={1.5} aria-hidden="true" />
+          </div>
+
+          <p className="mt-7 text-[0.62rem] font-semibold uppercase tracking-[0.28em] text-[#8a7448]">
+            Wedding Memories · Área privada
+          </p>
+          <h1 className="mt-3 font-display text-4xl leading-tight tracking-[-0.03em] sm:text-[2.8rem]">
+            {signedInWithoutAccess ? "Acesso restrito" : "Bem-vindo de volta"}
+          </h1>
+          <p className="mt-4 text-sm leading-7 text-[#68756b]">
+            {signedInWithoutAccess
+              ? "Esta conta não tem permissões de administração. Termine a sessão ou contacte o responsável pelo álbum."
+              : "Entre com as credenciais de administrador para gerir as memórias do álbum."}
+          </p>
+
+          {signedInWithoutAccess ? (
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 bg-[#183b2e] px-5 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#28543f]"
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+              Terminar sessão
+            </button>
+          ) : (
+            <form onSubmit={handleLogin} className="mt-8 space-y-5">
+              <label className="block">
+                <span className="mb-2 block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-[#52675a]">
+                  Email
+                </span>
+                <span className="flex h-12 items-center gap-3 border border-[#d8d3c5] bg-white px-4 focus-within:border-[#56705f]">
+                  <Mail className="size-4 text-[#8a947f]" aria-hidden="true" />
+                  <input
+                    type="email"
+                    autoComplete="username"
+                    required
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="admin@exemplo.com"
+                    className="h-full min-w-0 flex-1 bg-transparent text-sm text-[#183b2e] outline-none placeholder:text-[#a3a79d]"
+                  />
+                </span>
+              </label>
+
+              <label className="block">
+                <span className="mb-2 block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-[#52675a]">
+                  Palavra-passe
+                </span>
+                <span className="flex h-12 items-center gap-3 border border-[#d8d3c5] bg-white px-4 focus-within:border-[#56705f]">
+                  <KeyRound className="size-4 text-[#8a947f]" aria-hidden="true" />
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="A sua palavra-passe"
+                    className="h-full min-w-0 flex-1 bg-transparent text-sm text-[#183b2e] outline-none placeholder:text-[#a3a79d]"
+                  />
+                </span>
+              </label>
+
+              {errorMessage && (
+                <p role="alert" className="border-l-2 border-[#a65d4e] bg-[#a65d4e]/5 px-3 py-2 text-xs leading-5 text-[#8b493d]">
+                  {errorMessage}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex h-12 w-full items-center justify-center gap-2 bg-[#183b2e] px-5 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#28543f] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSubmitting ? (
+                  <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <ShieldCheck className="size-4" aria-hidden="true" />
+                )}
+                {isSubmitting ? "A validar…" : "Entrar no painel"}
+              </button>
+            </form>
+          )}
+
+          {errorMessage && signedInWithoutAccess && (
+            <p role="alert" className="mt-4 text-xs leading-5 text-[#8b493d]">{errorMessage}</p>
+          )}
+
+          <p className="mt-8 border-t border-[#e5e0d4] pt-5 text-[0.65rem] leading-5 text-[#8b9388]">
+            Acesso exclusivo a administradores autorizados. O álbum público não permite criar contas.
+          </p>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[#f3f1e9] text-[#183b2e]">
+      <header className="border-b border-[#ded9cc] bg-[#fbfaf6]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
+          <div>
+            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.25em] text-[#8a7448]">
+              Wedding Memories
+            </p>
+            <p className="mt-1 font-display text-2xl">Administração</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="inline-flex items-center gap-2 border border-[#d8d3c5] px-4 py-2.5 text-[0.65rem] font-semibold uppercase tracking-[0.13em] transition-colors hover:border-[#183b2e] hover:bg-[#183b2e] hover:text-white"
+          >
+            <LogOut className="size-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Terminar sessão</span>
+          </button>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.24em] text-[#8a7448]">
+              Visão geral
+            </p>
+            <h1 className="mt-2 font-display text-4xl tracking-[-0.03em] sm:text-5xl">
+              O álbum, num só lugar.
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-7 text-[#68756b]">
+              A estrutura de gestão está ligada à base de dados. As ferramentas de carregamento e edição serão activadas na próxima etapa.
+            </p>
+          </div>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 self-start text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-[#56705f] transition-colors hover:text-[#183b2e] sm:self-auto"
+          >
+            Ver álbum público <ArrowLeft className="size-3.5 rotate-180" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {errorMessage && (
+          <p role="status" className="mt-6 border-l-2 border-[#b18b4e] bg-[#b18b4e]/10 px-4 py-3 text-sm text-[#6d5835]">
+            {errorMessage}
+          </p>
+        )}
+
+        <section className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <article className="border border-[#ded9cc] bg-[#fbfaf6] p-6">
+            <div className="flex items-center justify-between">
+              <span className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[#7b877c]">Fotografias</span>
+              <Images className="size-5 text-[#8a7448]" strokeWidth={1.5} aria-hidden="true" />
+            </div>
+            <p className="mt-5 font-display text-4xl">{photoCount}</p>
+            <p className="mt-2 text-xs text-[#7b877c]">Registos na biblioteca</p>
+          </article>
+          <article className="border border-[#ded9cc] bg-[#fbfaf6] p-6">
+            <div className="flex items-center justify-between">
+              <span className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[#7b877c]">Publicadas</span>
+              <CheckCircle2 className="size-5 text-[#8a7448]" strokeWidth={1.5} aria-hidden="true" />
+            </div>
+            <p className="mt-5 font-display text-4xl">{publishedCount}</p>
+            <p className="mt-2 text-xs text-[#7b877c]">Visíveis no álbum público</p>
+          </article>
+          <article className="border border-[#ded9cc] bg-[#fbfaf6] p-6">
+            <div className="flex items-center justify-between">
+              <span className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[#7b877c]">Capítulos</span>
+              <FolderOpen className="size-5 text-[#8a7448]" strokeWidth={1.5} aria-hidden="true" />
+            </div>
+            <p className="mt-5 font-display text-4xl">{categories.length}</p>
+            <p className="mt-2 text-xs text-[#7b877c]">Categorias configuradas</p>
+          </article>
+        </section>
+
+        <section className="mt-10 border border-[#ded9cc] bg-[#fbfaf6]">
+          <div className="flex items-center justify-between border-b border-[#e7e2d7] px-6 py-5">
+            <div>
+              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-[#8a7448]">Organização</p>
+              <h2 className="mt-1 font-display text-2xl">Capítulos do álbum</h2>
+            </div>
+            <span className="text-xs text-[#879084]">{categories.length} categorias</span>
+          </div>
+          <div className="divide-y divide-[#e7e2d7]">
+            {categories.map((category, index) => (
+              <div key={category.id} className="flex items-center gap-4 px-6 py-4">
+                <span className="font-display text-lg text-[#a18b5e]">{String(index + 1).padStart(2, "0")}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold">{category.name}</p>
+                  <p className="mt-1 truncate text-xs text-[#899187]">{category.description || "Sem descrição"}</p>
+                </div>
+                <span className={category.is_active ? "text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[#52765c]" : "text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[#9a7562]"}>
+                  {category.is_active ? "Activa" : "Inactiva"}
+                </span>
+              </div>
+            ))}
+            {categories.length === 0 && (
+              <p className="px-6 py-8 text-sm text-[#7b877c]">Ainda não existem categorias para apresentar.</p>
+            )}
+          </div>
+        </section>
+
+        <p className="mt-8 text-center text-[0.65rem] tracking-[0.08em] text-[#92998f]">
+          Painel privado · As permissões são verificadas no servidor da base de dados.
+        </p>
+      </div>
+    </main>
   );
 }
