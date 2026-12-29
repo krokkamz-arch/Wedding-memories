@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Heart, Sparkles } from "lucide-react";
 
+import coverPhoto from "@/assets/juvenal-amina-capa.jpg.asset.json";
 import { GalleryCategoryCard } from "@/components/site/gallery-category-card";
 import { PhotoPlaceholder } from "@/components/site/photo-placeholder";
 import { SectionHeading } from "@/components/site/section-heading";
@@ -57,12 +58,16 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="relative mx-auto w-full max-w-[42rem] lg:pr-4">
+            <div className="relative order-first mx-auto w-full max-w-[42rem] lg:order-none lg:pr-4">
               <div aria-hidden="true" className="absolute -right-3 -top-3 h-2/3 w-2/3 rounded-[1.5rem] bg-accent sm:-right-6 sm:-top-6 sm:rounded-[2rem]" />
               <div className="relative rounded-[1.2rem] bg-card p-2.5 shadow-[0_24px_70px_-32px_rgba(49,24,45,0.32)] sm:rounded-[1.8rem] sm:p-3.5 lg:rotate-[1deg]">
-                <PhotoPlaceholder
-                  label="Fotografia principal dos noivos"
-                  className="aspect-[5/4] rounded-[0.85rem] border-0 bg-muted sm:aspect-[4/4.3] sm:rounded-[1.3rem]"
+                <img
+                  src={coverPhoto.url}
+                  alt="Juvenal e Amina juntos ao ar livre"
+                  width={1216}
+                  height={1824}
+                  fetchPriority="high"
+                  className="aspect-[2/3] w-full rounded-[0.85rem] object-cover object-center sm:rounded-[1.3rem]"
                 />
                 <div className="absolute -bottom-3 left-4 rounded-lg bg-primary px-4 py-3 text-primary-foreground shadow-xl sm:-bottom-4 sm:-left-5 sm:px-6 sm:py-4">
                   <p className="text-[0.52rem] font-semibold uppercase tracking-[0.18em] opacity-70">
