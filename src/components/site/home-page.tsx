@@ -54,10 +54,6 @@ export function HomePage() {
             </div>
 
             <div className="animate-fade-up max-w-4xl pb-2 sm:pb-4">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/15 px-3.5 py-2 text-[0.55rem] font-semibold uppercase tracking-[0.2em] text-white/90 backdrop-blur-md sm:mb-7 sm:text-[0.62rem]">
-                <Sparkles aria-hidden="true" className="size-3.5" />
-                12 · 12 · 2026
-              </div>
               <h1
                 id="hero-title"
                 className="max-w-[11ch] font-display text-[clamp(3.7rem,14vw,9.6rem)] leading-[0.78] tracking-[-0.075em] text-white drop-shadow-[0_3px_24px_rgba(0,0,0,0.22)]"
