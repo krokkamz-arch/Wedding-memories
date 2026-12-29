@@ -56,9 +56,6 @@ export function GalleryCategoryCard({
             {description}
           </p>
         </div>
-        <span aria-hidden="true" className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-full border border-primary/20 text-primary transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
-          <ArrowUpRight aria-hidden="true" className="size-4" />
-        </span>
         <span className="mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-primary/20 text-primary transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </span>
