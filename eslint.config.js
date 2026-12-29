@@ -37,4 +37,6 @@ export default tseslint.config(
     },
   },
   eslintPluginPrettier,
+  // Keep Prettier feedback visible without blocking validation of the app.
+  { rules: { "prettier/prettier": "warn" } },
 );
