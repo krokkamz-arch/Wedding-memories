@@ -2,12 +2,18 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   FolderOpen,
   Images,
   KeyRound,
   LoaderCircle,
   LogOut,
   Mail,
+  Pencil,
+  Eye,
+  EyeOff,
+  X,
   ShieldCheck,
   ImagePlus,
 } from "lucide-react";
@@ -41,6 +47,9 @@ function AdminPage() {
   const [publishedCount, setPublishedCount] = useState(0);
   const [categories, setCategories] = useState<GalleryCategory[]>([]);
   const [activeSection, setActiveSection] = useState<"overview" | "photos" | "chapters">("overview");
+  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
+  const [draftCategoryName, setDraftCategoryName] = useState("");
+  const [draftCategoryDescription, setDraftCategoryDescription] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -142,6 +151,51 @@ function AdminPage() {
     setErrorMessage("");
     const { error } = await supabase.auth.signOut();
     if (error) setErrorMessage("Não foi possível terminar a sessão. Tente novamente.");
+  }
+
+  function beginCategoryEdit(category: GalleryCategory) {
+    setEditingCategoryId(category.id);
+    setDraftCategoryName(category.name);
+    setDraftCategoryDescription(category.description ?? "");
+  }
+
+  function applyCategoryPreview() {
+    if (!editingCategoryId || !draftCategoryName.trim()) return;
+    setCategories((current) =>
+      current.map((category) =>
+        category.id === editingCategoryId
+          ? {
+              ...category,
+              name: draftCategoryName.trim(),
+              description: draftCategoryDescription.trim() || null,
+            }
+          : category,
+      ),
+    );
+    setEditingCategoryId(null);
+    setDraftCategoryName("");
+    setDraftCategoryDescription("");
+  }
+
+  function moveCategory(categoryId: string, direction: -1 | 1) {
+    setCategories((current) => {
+      const index = current.findIndex((category) => category.id === categoryId);
+      const nextIndex = index + direction;
+      if (index < 0 || nextIndex < 0 || nextIndex >= current.length) return current;
+      const reordered = [...current];
+      [reordered[index], reordered[nextIndex]] = [reordered[nextIndex], reordered[index]];
+      return reordered;
+    });
+  }
+
+  function toggleCategoryPreview(categoryId: string) {
+    setCategories((current) =>
+      current.map((category) =>
+        category.id === categoryId
+          ? { ...category, is_active: !category.is_active }
+          : category,
+      ),
+    );
   }
 
   if (isLoading) {
@@ -419,6 +473,65 @@ function AdminPage() {
             </div>
             <span className="text-xs text-[#879084]">{categories.length} categorias</span>
           </div>
+          {editingCategoryId ? (
+            <div className="border-b border-[#e7e2d7] bg-[#f5f3ec] px-6 py-6">
+              <div className="mb-5 flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[#8a7448]">Edição temporária</p>
+                  <h3 className="mt-1 font-display text-xl">Editar capítulo</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingCategoryId(null)}
+                  aria-label="Fechar edição"
+                  className="flex size-9 items-center justify-center border border-[#d8d3c5] text-[#68756b] transition-colors hover:border-[#183b2e] hover:text-[#183b2e]"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-[#68756b]">Nome do capítulo</span>
+                  <input
+                    value={draftCategoryName}
+                    onChange={(event) => setDraftCategoryName(event.target.value)}
+                    maxLength={60}
+                    className="h-11 w-full border border-[#d8d3c5] bg-white px-3 text-sm outline-none focus:border-[#56705f]"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-[#68756b]">Descrição</span>
+                  <input
+                    value={draftCategoryDescription}
+                    onChange={(event) => setDraftCategoryDescription(event.target.value)}
+                    maxLength={180}
+                    placeholder="Descrição breve do capítulo"
+                    className="h-11 w-full border border-[#d8d3c5] bg-white px-3 text-sm outline-none focus:border-[#56705f]"
+                  />
+                </label>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={applyCategoryPreview}
+                  disabled={!draftCategoryName.trim()}
+                  className="h-10 bg-[#183b2e] px-4 text-[0.62rem] font-semibold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#28543f] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Aplicar pré-visualização
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingCategoryId(null)}
+                  className="h-10 px-3 text-[0.62rem] font-semibold uppercase tracking-[0.13em] text-[#68756b] hover:text-[#183b2e]"
+                >
+                  Cancelar
+                </button>
+              </div>
+              <p className="mt-3 text-[0.65rem] leading-5 text-[#8b9388]">
+                Esta alteração é temporária e não será gravada na base de dados.
+              </p>
+            </div>
+          ) : null}
           <div className="divide-y divide-[#e7e2d7]">
             {categories.map((category, index) => (
               <div key={category.id} className="flex items-center gap-4 px-6 py-4">
@@ -427,15 +540,60 @@ function AdminPage() {
                   <p className="text-sm font-semibold">{category.name}</p>
                   <p className="mt-1 truncate text-xs text-[#899187]">{category.description || "Sem descrição"}</p>
                 </div>
-                <span className={category.is_active ? "text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[#52765c]" : "text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[#9a7562]"}>
-                  {category.is_active ? "Activa" : "Inactiva"}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className={category.is_active ? "text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[#52765c]" : "text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[#9a7562]"}>
+                    {category.is_active ? "Activa" : "Inactiva"}
+                  </span>
+                  {activeSection === "chapters" ? (
+                    <div className="ml-2 flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => moveCategory(category.id, -1)}
+                        disabled={index === 0}
+                        aria-label={`Mover ${category.name} para cima`}
+                        className="flex size-8 items-center justify-center border border-[#e1dccf] text-[#68756b] transition-colors hover:border-[#183b2e] hover:text-[#183b2e] disabled:cursor-not-allowed disabled:opacity-30"
+                      >
+                        <ChevronUp className="size-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveCategory(category.id, 1)}
+                        disabled={index === categories.length - 1}
+                        aria-label={`Mover ${category.name} para baixo`}
+                        className="flex size-8 items-center justify-center border border-[#e1dccf] text-[#68756b] transition-colors hover:border-[#183b2e] hover:text-[#183b2e] disabled:cursor-not-allowed disabled:opacity-30"
+                      >
+                        <ChevronDown className="size-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => beginCategoryEdit(category)}
+                        aria-label={`Editar ${category.name}`}
+                        className="flex size-8 items-center justify-center border border-[#e1dccf] text-[#68756b] transition-colors hover:border-[#183b2e] hover:text-[#183b2e]"
+                      >
+                        <Pencil className="size-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleCategoryPreview(category.id)}
+                        aria-label={category.is_active ? `Desactivar ${category.name} na pré-visualização` : `Activar ${category.name} na pré-visualização`}
+                        className="flex size-8 items-center justify-center border border-[#e1dccf] text-[#68756b] transition-colors hover:border-[#183b2e] hover:text-[#183b2e]"
+                      >
+                        {category.is_active ? <EyeOff className="size-3.5" aria-hidden="true" /> : <Eye className="size-3.5" aria-hidden="true" />}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
               </div>
             ))}
             {categories.length === 0 && (
               <p className="px-6 py-8 text-sm text-[#7b877c]">Ainda não existem categorias para apresentar.</p>
             )}
           </div>
+          {activeSection === "chapters" ? (
+            <p className="border-t border-[#e7e2d7] bg-[#f5f3ec] px-6 py-4 text-xs leading-6 text-[#7b877c]">
+              Modo de pré-visualização: pode editar, ordenar e activar capítulos nesta sessão. As alterações não são persistidas e serão repostas quando voltar a carregar a página.
+            </p>
+          ) : null}
         </section>
         ) : null}
 
