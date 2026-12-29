@@ -15,82 +15,82 @@ export function HomePage() {
     <div className="min-h-screen overflow-hidden bg-background text-foreground">
       <SiteHeader />
       <main>
-        <section aria-labelledby="hero-title" className="relative">
-          <div aria-hidden="true" className="hero-glow pointer-events-none absolute inset-0" />
-          <div className="relative mx-auto grid max-w-[90rem] gap-8 px-5 pb-12 pt-9 sm:gap-12 sm:px-8 sm:pb-20 sm:pt-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-14 lg:px-14 lg:pb-24 lg:pt-16">
-            <div className="relative z-10 animate-fade-up lg:py-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card/75 px-3.5 py-2 text-[0.58rem] font-bold uppercase tracking-[0.19em] text-primary sm:px-4 sm:text-[0.62rem]">
+        <section
+          aria-labelledby="hero-title"
+          className="relative isolate flex min-h-[min(54rem,calc(100svh-5.5rem))] overflow-hidden bg-secondary text-secondary-foreground"
+        >
+          <img
+            src={coverPhoto.url}
+            alt="Juvenal e Amina juntos no jardim no dia do casamento"
+            width={1216}
+            height={1824}
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover object-[center_43%]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,14,24,0.08)_0%,rgba(23,14,24,0.04)_34%,rgba(23,14,24,0.45)_62%,rgba(23,14,24,0.88)_100%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(90deg,rgba(23,14,24,0.26)_0%,transparent_72%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.13] [background-image:radial-gradient(rgba(255,255,255,0.8)_0.55px,transparent_0.55px)] [background-size:5px_5px]"
+          />
+
+          <div className="relative mx-auto flex w-full max-w-[100rem] flex-1 flex-col justify-between px-6 pb-9 pt-7 sm:px-10 sm:pb-12 sm:pt-10 lg:px-16 lg:pb-16 lg:pt-12">
+            <div className="flex items-start justify-between gap-4">
+              <div className="inline-flex items-center gap-3 text-[0.56rem] font-semibold uppercase tracking-[0.24em] text-white/85 sm:text-[0.62rem]">
+                <span className="h-px w-7 bg-white/75 sm:w-10" />
+                Wedding Memories
+              </div>
+              <span className="hidden text-right text-[0.58rem] font-medium uppercase tracking-[0.2em] text-white/75 sm:block">
+                Uma celebração
+                <br />
+                para sempre
+              </span>
+            </div>
+
+            <div className="animate-fade-up max-w-4xl pb-2 sm:pb-4">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/15 px-3.5 py-2 text-[0.55rem] font-semibold uppercase tracking-[0.2em] text-white/90 backdrop-blur-md sm:mb-7 sm:text-[0.62rem]">
                 <Sparkles aria-hidden="true" className="size-3.5" />
-                Um dia para guardar
+                12 · 12 · 2026
               </div>
               <h1
                 id="hero-title"
-                className="mt-6 max-w-[12ch] font-display text-[clamp(3.55rem,13vw,7.8rem)] leading-[0.86] tracking-[-0.07em] sm:mt-8"
+                className="max-w-[11ch] font-display text-[clamp(3.7rem,14vw,9.6rem)] leading-[0.78] tracking-[-0.075em] text-white drop-shadow-[0_3px_24px_rgba(0,0,0,0.22)]"
               >
                 Juvenal
-                <span className="block pl-[0.42em] italic text-primary">& Amina</span>
+                <span className="mt-2 block pl-[0.34em] font-display italic font-normal text-white/90 sm:mt-3">
+                  & Amina
+                </span>
               </h1>
-              <div className="mt-6 flex items-center gap-3 sm:mt-8 sm:gap-4">
-                <span aria-hidden="true" className="h-px w-9 bg-primary sm:w-12" />
-                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.19em] text-foreground/65 sm:text-xs sm:tracking-[0.24em]">
-                  {wedding.date}
-                </p>
-              </div>
-              <p className="mt-5 max-w-md text-[0.95rem] leading-7 text-muted-foreground sm:mt-7 sm:text-lg sm:leading-8">
-                Duas histórias que se encontram. Um dia vivido com amor. Memórias para revisitar, vezes sem conta.
-              </p>
-              <div className="mt-6 sm:mt-9">
+              <div className="mt-7 flex flex-col gap-5 sm:mt-9 sm:flex-row sm:items-end sm:justify-between">
+                <div className="max-w-md">
+                  <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-white/75 sm:text-xs sm:tracking-[0.25em]">
+                    {wedding.date}
+                  </p>
+                  <p className="mt-3 max-w-sm font-display text-lg leading-snug text-white/90 sm:text-xl">
+                    Um dia. Duas histórias. Memórias para toda a vida.
+                  </p>
+                </div>
                 <Button
                   asChild
                   size="lg"
-                  className="h-12 rounded-full px-6 text-[0.65rem] font-bold uppercase tracking-[0.13em] shadow-lg shadow-primary/15 sm:h-14 sm:px-8 sm:text-xs"
+                  variant="outline"
+                  className="h-12 w-fit rounded-full border-white/65 bg-white/10 px-6 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-white shadow-none backdrop-blur-md hover:border-white hover:bg-white hover:text-primary sm:h-14 sm:px-8 sm:text-xs"
                 >
                   <Link to="/galeria" resetScroll>
-                    Entrar no álbum <ArrowUpRight aria-hidden="true" className="ml-1 size-4" />
+                    Explorar o álbum <ArrowUpRight aria-hidden="true" className="ml-2 size-4" />
                   </Link>
                 </Button>
               </div>
-              <div className="mt-7 hidden items-center gap-3 text-muted-foreground sm:mt-12 sm:flex">
-                <Heart aria-hidden="true" className="size-4 fill-primary/15 text-primary" />
-                <span className="text-[0.6rem] font-semibold uppercase tracking-[0.2em]">
-                  Com carinho, Juvenal & Amina
-                </span>
-              </div>
-            </div>
-
-            <div className="relative order-first mx-auto w-full max-w-[42rem] lg:order-none lg:pr-4">
-              <div aria-hidden="true" className="absolute -right-3 -top-3 h-2/3 w-2/3 rounded-[1.5rem] bg-accent sm:-right-6 sm:-top-6 sm:rounded-[2rem]" />
-              <div className="relative rounded-[1.2rem] bg-card p-2.5 shadow-[0_24px_70px_-32px_rgba(49,24,45,0.32)] sm:rounded-[1.8rem] sm:p-3.5 lg:rotate-[1deg]">
-                <img
-                  src={coverPhoto.url}
-                  alt="Juvenal e Amina juntos ao ar livre"
-                  width={1216}
-                  height={1824}
-                  fetchPriority="high"
-                  className="aspect-[2/3] w-full rounded-[0.85rem] object-cover object-center sm:rounded-[1.3rem]"
-                />
-                <div className="absolute -bottom-3 left-4 rounded-lg bg-primary px-4 py-3 text-primary-foreground shadow-xl sm:-bottom-4 sm:-left-5 sm:px-6 sm:py-4">
-                  <p className="text-[0.52rem] font-semibold uppercase tracking-[0.18em] opacity-70">
-                    A data que fica
-                  </p>
-                  <p className="mt-0.5 font-display text-xl sm:text-2xl">{wedding.compactDate}</p>
-                </div>
-              </div>
-              <div aria-hidden="true" className="absolute -bottom-9 right-0 -z-10 size-28 rounded-full border border-primary/20 sm:-bottom-12 sm:size-36" />
-            </div>
-
-            <div className="flex items-center gap-3 pt-1 text-muted-foreground sm:hidden">
-              <Heart aria-hidden="true" className="size-4 fill-primary/15 text-primary" />
-              <span className="text-[0.56rem] font-semibold uppercase tracking-[0.17em]">
-                Com carinho, Juvenal & Amina
-              </span>
             </div>
           </div>
-          <div className="mx-auto flex max-w-[90rem] items-center justify-between border-t border-border px-5 py-3.5 text-[0.52rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground sm:px-8 sm:py-4 sm:text-[0.58rem] sm:tracking-[0.2em] lg:px-14">
-            <span>Wedding Memories</span>
-            <span>12 · 12 · 2026</span>
-            <span className="hidden sm:inline">Uma celebração, muitas memórias</span>
-          </div>
+
+          <div aria-hidden="true" className="absolute bottom-0 right-6 hidden h-24 w-px bg-gradient-to-b from-white/0 via-white/60 to-white/0 sm:right-10 sm:block lg:right-16" />
         </section>
 
         <section id="historia" className="scroll-mt-20 bg-secondary text-secondary-foreground">
