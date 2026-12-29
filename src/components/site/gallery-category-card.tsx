@@ -23,7 +23,7 @@ export function GalleryCategoryCard({
           label={title}
           tone={tone}
           className={cn(
-            "aspect-[4/4.7] rounded-[0.9rem] border-0 shadow-[0_16px_42px_-28px_rgba(49,24,45,0.38)] transition duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_24px_48px_-26px_rgba(49,24,45,0.38)] sm:rounded-xl",
+            "aspect-[4/4.7] rounded-[0.9rem] border-0 shadow-[0_18px_48px_-30px_rgba(20,35,27,0.42)] transition duration-700 ease-out group-hover:-translate-y-2 group-hover:scale-[1.015] group-hover:shadow-[0_28px_58px_-30px_rgba(20,35,27,0.48)] sm:rounded-xl",
             tone === 4 && "aspect-[5/3.5] sm:aspect-[5/3.6]",
           )}
         />
