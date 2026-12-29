@@ -9,6 +9,7 @@ import {
   LogOut,
   Mail,
   ShieldCheck,
+  ImagePlus,
 } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
@@ -39,6 +40,7 @@ function AdminPage() {
   const [photoCount, setPhotoCount] = useState(0);
   const [publishedCount, setPublishedCount] = useState(0);
   const [categories, setCategories] = useState<GalleryCategory[]>([]);
+  const [activeSection, setActiveSection] = useState<"overview" | "photos" | "chapters">("overview");
 
   useEffect(() => {
     let active = true;
@@ -314,7 +316,73 @@ function AdminPage() {
           </p>
         )}
 
-        <section className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+        <nav aria-label="Secções da administração" className="mt-9 flex flex-wrap gap-2 border-b border-[#ded9cc] pb-3">
+          {([
+            ["overview", "Visão geral"],
+            ["photos", "Biblioteca"],
+            ["chapters", "Capítulos"],
+          ] as const).map(([section, label]) => (
+            <button
+              key={section}
+              type="button"
+              onClick={() => setActiveSection(section)}
+              aria-current={activeSection === section ? "page" : undefined}
+              className={activeSection === section ? "bg-[#183b2e] px-4 py-3 text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-white" : "px-4 py-3 text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-[#718074] transition-colors hover:bg-[#e9e6dc] hover:text-[#183b2e]"}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        {activeSection === "photos" ? (
+          <section className="mt-8 overflow-hidden border border-[#ded9cc] bg-[#fbfaf6]">
+            <div className="flex flex-col gap-4 border-b border-[#e7e2d7] px-6 py-6 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-[#8a7448]">Arquivo visual</p>
+                <h2 className="mt-1 font-display text-2xl">Biblioteca de fotografias</h2>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-[#68756b]">
+                  Organize os registos do casamento, prepare os capítulos e acompanhe o estado de publicação.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-2 self-start border border-[#d8d3c5] px-3 py-2 text-[0.6rem] font-semibold uppercase tracking-[0.13em] text-[#8a7448]">
+                <span className="size-1.5 rounded-full bg-[#b18b4e]" />
+                Carregamento a activar
+              </span>
+            </div>
+            <div className="grid gap-4 p-6 sm:grid-cols-3">
+              <div className="border border-[#e7e2d7] bg-white/70 p-4">
+                <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-[#899187]">Na biblioteca</p>
+                <p className="mt-2 font-display text-3xl">{photoCount}</p>
+              </div>
+              <div className="border border-[#e7e2d7] bg-white/70 p-4">
+                <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-[#899187]">Publicadas</p>
+                <p className="mt-2 font-display text-3xl">{publishedCount}</p>
+              </div>
+              <div className="border border-[#e7e2d7] bg-white/70 p-4">
+                <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-[#899187]">Capítulos</p>
+                <p className="mt-2 font-display text-3xl">{categories.length}</p>
+              </div>
+            </div>
+            <div className="mx-6 mb-6 flex min-h-72 flex-col items-center justify-center border border-dashed border-[#cfc8b8] bg-[#f5f3ec] px-6 py-12 text-center">
+              <div className="flex size-14 items-center justify-center border border-[#c5b58e] bg-[#fbfaf6] text-[#8a7448]">
+                <ImagePlus className="size-6" strokeWidth={1.4} aria-hidden="true" />
+              </div>
+              <h3 className="mt-5 font-display text-2xl">O espaço das vossas memórias</h3>
+              <p className="mt-2 max-w-md text-sm leading-6 text-[#788277]">
+                A área de carregamento está preparada para receber fotografias individuais ou em lote. O envio será activado depois de validarmos as permissões e o armazenamento privado.
+              </p>
+              <button type="button" disabled title="Disponível após a validação do armazenamento privado" className="mt-6 inline-flex h-11 cursor-not-allowed items-center gap-2 bg-[#d9d8ce] px-5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-[#7c8278]">
+                <ImagePlus className="size-4" aria-hidden="true" />
+                Carregar fotografias
+              </button>
+              <p className="mt-3 text-[0.62rem] text-[#92998f]">Nenhum ficheiro será enviado nesta fase.</p>
+            </div>
+          </section>
+        ) : null}
+
+        {activeSection === "overview" ? (
+          <section className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <article className="border border-[#ded9cc] bg-[#fbfaf6] p-6">
             <div className="flex items-center justify-between">
               <span className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[#7b877c]">Fotografias</span>
@@ -339,8 +407,10 @@ function AdminPage() {
             <p className="mt-5 font-display text-4xl">{categories.length}</p>
             <p className="mt-2 text-xs text-[#7b877c]">Categorias configuradas</p>
           </article>
-        </section>
+          </section>
+        ) : null}
 
+        {activeSection !== "photos" ? (
         <section className="mt-10 border border-[#ded9cc] bg-[#fbfaf6]">
           <div className="flex items-center justify-between border-b border-[#e7e2d7] px-6 py-5">
             <div>
@@ -367,6 +437,7 @@ function AdminPage() {
             )}
           </div>
         </section>
+        ) : null}
 
         <p className="mt-8 text-center text-[0.65rem] tracking-[0.08em] text-[#92998f]">
           Painel privado · As permissões são verificadas no servidor da base de dados.
