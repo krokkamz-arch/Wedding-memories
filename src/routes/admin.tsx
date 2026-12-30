@@ -183,7 +183,11 @@ function AdminPage() {
       const nextIndex = index + direction;
       if (index < 0 || nextIndex < 0 || nextIndex >= current.length) return current;
       const reordered = [...current];
-      [reordered[index], reordered[nextIndex]] = [reordered[nextIndex], reordered[index]];
+      const currentCategory = reordered[index];
+      const nextCategory = reordered[nextIndex];
+      if (!currentCategory || !nextCategory) return current;
+      reordered[index] = nextCategory;
+      reordered[nextIndex] = currentCategory;
       return reordered;
     });
   }

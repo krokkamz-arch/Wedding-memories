@@ -8,6 +8,13 @@
       "when": 1798522565266,
       "tag": "0000_create_gallery_and_admin_security",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798646496410,
+      "tag": "0001_restrict_wedding_photo_file_reads",
+      "breakpoints": true
     }
   ]
 }
