@@ -245,8 +245,8 @@ function AdminPage() {
       return;
     }
 
-    await refreshCategories();
-    setCategoryFeedback("Ordem dos capítulos guardada.");
+    const refreshed = await refreshCategories();
+    if (refreshed) setCategoryFeedback("Ordem dos capítulos guardada.");
     setIsSavingCategory(false);
   }
 
@@ -270,8 +270,10 @@ function AdminPage() {
       return;
     }
 
-    await refreshCategories();
-    setCategoryFeedback(category.is_active ? "Capítulo desactivado." : "Capítulo activado.");
+    const refreshed = await refreshCategories();
+    if (refreshed) {
+      setCategoryFeedback(category.is_active ? "Capítulo desactivado." : "Capítulo activado.");
+    }
     setIsSavingCategory(false);
   }
 
