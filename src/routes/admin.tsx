@@ -50,6 +50,8 @@ function AdminPage() {
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
   const [draftCategoryName, setDraftCategoryName] = useState("");
   const [draftCategoryDescription, setDraftCategoryDescription] = useState("");
+  const [categoryFeedback, setCategoryFeedback] = useState("");
+  const [isSavingCategory, setIsSavingCategory] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -159,47 +161,118 @@ function AdminPage() {
     setDraftCategoryDescription(category.description ?? "");
   }
 
-  function applyCategoryPreview() {
-    if (!editingCategoryId || !draftCategoryName.trim()) return;
-    setCategories((current) =>
-      current.map((category) =>
-        category.id === editingCategoryId
-          ? {
-              ...category,
-              name: draftCategoryName.trim(),
-              description: draftCategoryDescription.trim() || null,
-            }
-          : category,
-      ),
-    );
-    setEditingCategoryId(null);
-    setDraftCategoryName("");
-    setDraftCategoryDescription("");
+  async function refreshCategories() {
+    const { data, error } = await supabase
+      .from("gallery_categories")
+      .select("*")
+      .order("sort_order", { ascending: true });
+
+    if (error) {
+      setCategoryFeedback("Não foi possível actualizar a lista de capítulos. Tente novamente.");
+      return false;
+    }
+
+    setCategories(data ?? []);
+    return true;
   }
 
-  function moveCategory(categoryId: string, direction: -1 | 1) {
-    setCategories((current) => {
-      const index = current.findIndex((category) => category.id === categoryId);
-      const nextIndex = index + direction;
-      if (index < 0 || nextIndex < 0 || nextIndex >= current.length) return current;
-      const reordered = [...current];
-      const currentCategory = reordered[index];
-      const nextCategory = reordered[nextIndex];
-      if (!currentCategory || !nextCategory) return current;
-      reordered[index] = nextCategory;
-      reordered[nextIndex] = currentCategory;
-      return reordered;
-    });
+  async function saveCategoryChanges() {
+    if (!editingCategoryId || !draftCategoryName.trim() || isSavingCategory) return;
+
+    setIsSavingCategory(true);
+    setCategoryFeedback("");
+
+    const { error } = await supabase
+      .from("gallery_categories")
+      .update({
+        name: draftCategoryName.trim(),
+        description: draftCategoryDescription.trim() || null,
+      })
+      .eq("id", editingCategoryId);
+
+    if (error) {
+      setCategoryFeedback("Não foi possível guardar este capítulo. Verifique as permissões e tente novamente.");
+      setIsSavingCategory(false);
+      return;
+    }
+
+    const refreshed = await refreshCategories();
+    if (refreshed) {
+      setEditingCategoryId(null);
+      setDraftCategoryName("");
+      setDraftCategoryDescription("");
+      setCategoryFeedback("Capítulo actualizado e guardado com sucesso.");
+    }
+    setIsSavingCategory(false);
   }
 
-  function toggleCategoryPreview(categoryId: string) {
-    setCategories((current) =>
-      current.map((category) =>
-        category.id === categoryId
-          ? { ...category, is_active: !category.is_active }
-          : category,
-      ),
-    );
+  async function moveCategory(categoryId: string, direction: -1 | 1) {
+    if (isSavingCategory) return;
+
+    const orderedCategories = [...categories].sort((a, b) => a.sort_order - b.sort_order);
+    const index = orderedCategories.findIndex((category) => category.id === categoryId);
+    const nextIndex = index + direction;
+    if (index < 0 || nextIndex < 0 || nextIndex >= orderedCategories.length) return;
+
+    const currentCategory = orderedCategories[index];
+    const nextCategory = orderedCategories[nextIndex];
+    if (!currentCategory || !nextCategory) return;
+
+    setIsSavingCategory(true);
+    setCategoryFeedback("");
+
+    const firstUpdate = await supabase
+      .from("gallery_categories")
+      .update({ sort_order: nextCategory.sort_order })
+      .eq("id", currentCategory.id);
+
+    if (firstUpdate.error) {
+      setCategoryFeedback("Não foi possível alterar a ordem dos capítulos.");
+      await refreshCategories();
+      setIsSavingCategory(false);
+      return;
+    }
+
+    const secondUpdate = await supabase
+      .from("gallery_categories")
+      .update({ sort_order: currentCategory.sort_order })
+      .eq("id", nextCategory.id);
+
+    if (secondUpdate.error) {
+      setCategoryFeedback("A ordem ficou parcialmente actualizada. Recarregámos os dados; tente novamente.");
+      await refreshCategories();
+      setIsSavingCategory(false);
+      return;
+    }
+
+    await refreshCategories();
+    setCategoryFeedback("Ordem dos capítulos guardada.");
+    setIsSavingCategory(false);
+  }
+
+  async function toggleCategory(categoryId: string) {
+    if (isSavingCategory) return;
+
+    const category = categories.find((item) => item.id === categoryId);
+    if (!category) return;
+
+    setIsSavingCategory(true);
+    setCategoryFeedback("");
+
+    const { error } = await supabase
+      .from("gallery_categories")
+      .update({ is_active: !category.is_active })
+      .eq("id", categoryId);
+
+    if (error) {
+      setCategoryFeedback("Não foi possível alterar o estado deste capítulo.");
+      setIsSavingCategory(false);
+      return;
+    }
+
+    await refreshCategories();
+    setCategoryFeedback(category.is_active ? "Capítulo desactivado." : "Capítulo activado.");
+    setIsSavingCategory(false);
   }
 
   if (isLoading) {
@@ -357,7 +430,7 @@ function AdminPage() {
               O álbum, num só lugar.
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-7 text-[#68756b]">
-              A estrutura de gestão está ligada à base de dados. As ferramentas de carregamento e edição serão activadas na próxima etapa.
+              A gestão de capítulos está ligada à base de dados. As alterações são guardadas e protegidas por permissões de administrador.
             </p>
           </div>
           <Link
@@ -481,7 +554,7 @@ function AdminPage() {
             <div className="border-b border-[#e7e2d7] bg-[#f5f3ec] px-6 py-6">
               <div className="mb-5 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[#8a7448]">Edição temporária</p>
+                  <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[#8a7448]">Editar capítulo</p>
                   <h3 className="mt-1 font-display text-xl">Editar capítulo</h3>
                 </div>
                 <button
@@ -517,11 +590,11 @@ function AdminPage() {
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={applyCategoryPreview}
-                  disabled={!draftCategoryName.trim()}
+                  onClick={() => void saveCategoryChanges()}
+                  disabled={!draftCategoryName.trim() || isSavingCategory}
                   className="h-10 bg-[#183b2e] px-4 text-[0.62rem] font-semibold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#28543f] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Aplicar pré-visualização
+                  {isSavingCategory ? "A guardar…" : "Guardar alterações"}
                 </button>
                 <button
                   type="button"
@@ -532,7 +605,7 @@ function AdminPage() {
                 </button>
               </div>
               <p className="mt-3 text-[0.65rem] leading-5 text-[#8b9388]">
-                Esta alteração é temporária e não será gravada na base de dados.
+                As alterações são guardadas directamente na base de dados.
               </p>
             </div>
           ) : null}
@@ -552,8 +625,8 @@ function AdminPage() {
                     <div className="ml-2 flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => moveCategory(category.id, -1)}
-                        disabled={index === 0}
+                        onClick={() => void moveCategory(category.id, -1)}
+                        disabled={index === 0 || isSavingCategory}
                         aria-label={`Mover ${category.name} para cima`}
                         className="flex size-8 items-center justify-center border border-[#e1dccf] text-[#68756b] transition-colors hover:border-[#183b2e] hover:text-[#183b2e] disabled:cursor-not-allowed disabled:opacity-30"
                       >
@@ -561,8 +634,8 @@ function AdminPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => moveCategory(category.id, 1)}
-                        disabled={index === categories.length - 1}
+                        onClick={() => void moveCategory(category.id, 1)}
+                        disabled={index === categories.length - 1 || isSavingCategory}
                         aria-label={`Mover ${category.name} para baixo`}
                         className="flex size-8 items-center justify-center border border-[#e1dccf] text-[#68756b] transition-colors hover:border-[#183b2e] hover:text-[#183b2e] disabled:cursor-not-allowed disabled:opacity-30"
                       >
@@ -578,8 +651,9 @@ function AdminPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => toggleCategoryPreview(category.id)}
-                        aria-label={category.is_active ? `Desactivar ${category.name} na pré-visualização` : `Activar ${category.name} na pré-visualização`}
+                        onClick={() => void toggleCategory(category.id)}
+                        disabled={isSavingCategory}
+                        aria-label={category.is_active ? `Desactivar ${category.name}` : `Activar ${category.name}`}
                         className="flex size-8 items-center justify-center border border-[#e1dccf] text-[#68756b] transition-colors hover:border-[#183b2e] hover:text-[#183b2e]"
                       >
                         {category.is_active ? <EyeOff className="size-3.5" aria-hidden="true" /> : <Eye className="size-3.5" aria-hidden="true" />}
@@ -593,9 +667,14 @@ function AdminPage() {
               <p className="px-6 py-8 text-sm text-[#7b877c]">Ainda não existem categorias para apresentar.</p>
             )}
           </div>
+          {categoryFeedback ? (
+            <p role="status" aria-live="polite" className="border-t border-[#e7e2d7] bg-[#f5f3ec] px-6 py-4 text-xs leading-6 text-[#52765c]">
+              {categoryFeedback}
+            </p>
+          ) : null}
           {activeSection === "chapters" ? (
             <p className="border-t border-[#e7e2d7] bg-[#f5f3ec] px-6 py-4 text-xs leading-6 text-[#7b877c]">
-              Modo de pré-visualização: pode editar, ordenar e activar capítulos nesta sessão. As alterações não são persistidas e serão repostas quando voltar a carregar a página.
+              As alterações são gravadas no Lovable Cloud. A activação e desactivação controla a visibilidade do capítulo no álbum público.
             </p>
           ) : null}
         </section>
