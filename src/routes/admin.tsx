@@ -147,7 +147,38 @@ function AdminPage() {
       setErrorMessage("Não foi possível iniciar sessão. Verifique os dados de acesso.");
     } else {
       setPassword("");
+      const { data: claimResult, error: claimError } = await supabase.rpc("claim_first_admin");
+      if (!claimError && claimResult === "claimed") setRegistrationMessage("Acesso administrativo confirmado.");
+      else if (!claimError && claimResult === "email_not_confirmed") setRegistrationMessage("Confirme o email para reivindicar a administração.");
+      else if (!claimError && claimResult === "admin_already_exists") setRegistrationMessage("A administração inicial já foi reivindicada.");
+      else if (!claimError && claimResult === "not_eligible") setRegistrationMessage("Esta conta não é elegível para a primeira administração.");
     }
+    setIsSubmitting(false);
+  }
+
+  async function handleRegistration(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErrorMessage("");
+    setRegistrationMessage("");
+    setIsSubmitting(true);
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: { emailRedirectTo: window.location.origin + "/admin" },
+    });
+    if (error) {
+      setErrorMessage("Não foi possível criar a conta. Verifique o email e a palavra-passe.");
+    } else if (data.session) {
+      const { data: result, error: claimError } = await supabase.rpc("claim_first_admin");
+      if (claimError) setRegistrationMessage("Conta criada. A validação administrativa ainda não está activa no servidor.");
+      else if (result === "claimed" || result === "already_admin") setRegistrationMessage("Conta criada e acesso administrativo confirmado.");
+      else if (result === "email_not_confirmed") setRegistrationMessage("Confirme o email antes de reivindicar a administração.");
+      else if (result === "admin_already_exists") setRegistrationMessage("A administração inicial já foi reivindicada.");
+      else setRegistrationMessage("Conta criada. Apenas o endereço autorizado pode reivindicar a primeira administração.");
+    } else {
+      setRegistrationMessage("Conta criada. Consulte o email para confirmar o endereço e depois inicie sessão.");
+    }
+    setPassword("");
     setIsSubmitting(false);
   }
 
