@@ -346,7 +346,7 @@ function AdminPage() {
             Wedding Memories · Área privada
           </p>
           <h1 className="mt-3 font-display text-4xl leading-tight tracking-[-0.03em] sm:text-[2.8rem]">
-            {signedInWithoutAccess ? "Acesso restrito" : "Bem-vindo de volta"}
+            {signedInWithoutAccess ? "Acesso restrito" : isRegistering ? "Criar conta" : "Bem-vindo de volta"}
           </h1>
           <p className="mt-4 text-sm leading-7 text-[#68756b]">
             {signedInWithoutAccess
@@ -364,7 +364,7 @@ function AdminPage() {
               Terminar sessão
             </button>
           ) : (
-            <form onSubmit={handleLogin} className="mt-8 space-y-5">
+            <form onSubmit={isRegistering ? handleRegistration : handleLogin} className="mt-8 space-y-5">
               <label className="block">
                 <span className="mb-2 block text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-[#52675a]">
                   Email
@@ -417,7 +417,10 @@ function AdminPage() {
                 ) : (
                   <ShieldCheck className="size-4" aria-hidden="true" />
                 )}
-                {isSubmitting ? "A validar…" : "Entrar no painel"}
+                {isSubmitting ? (isRegistering ? "A criar conta…" : "A validar…") : isRegistering ? "Criar conta" : "Entrar no painel"}
+              </button>
+              <button type="button" onClick={() => { setIsRegistering((value) => !value); setErrorMessage(""); setRegistrationMessage(""); }} className="w-full py-2 text-[0.65rem] font-semibold uppercase tracking-[0.13em] text-[#56705f] hover:text-[#183b2e]">
+                {isRegistering ? "Já tem conta? Iniciar sessão" : "Primeira vez aqui? Criar conta"}
               </button>
             </form>
           )}
@@ -427,7 +430,7 @@ function AdminPage() {
           )}
 
           <p className="mt-8 border-t border-[#e5e0d4] pt-5 text-[0.65rem] leading-5 text-[#8b9388]">
-            Acesso exclusivo a administradores autorizados. O álbum público não permite criar contas.
+            O registo é público. A administração exige confirmação de email e autorização específica no servidor.
           </p>
         </section>
       </main>
