@@ -30,5 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project architecture
-- Keep Phase 1 frontend-only: Supabase, authentication, storage, uploads, ZIP downloads, analytics, publishing and working admin behaviour are deferred to later phases.
+- Phase 2 is approved for persistent chapter management in `/admin`, using the existing Supabase schema and RLS policies. Keep authentication and admin-role checks enforced; do not weaken policies or expose privileged keys in browser code. Other features (photo uploads, ZIP downloads, analytics and public photo publishing) remain deferred until separately approved. Database schema and policy changes must be made through Lovable, never by editing migrations manually.
 - Keep shared wedding content in `src/lib/wedding-content.ts` and reusable public presentation components in `src/components/site/` so later gallery and admin phases can reuse them.
