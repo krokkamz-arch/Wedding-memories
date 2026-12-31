@@ -35,24 +35,27 @@ export function AdminPhotoLibrary({ categories, onCountsChange }: Props) {
 
   const loadPhotos = useCallback(async () => {
     setIsLoading(true);
-    const { data, error: queryError } = await supabase
-      .from("gallery_photos")
-      .select("*")
-      .order("sort_order", { ascending: false });
-    if (queryError) {
-      setError("Não foi possível carregar as fotografias.");
+    try {
+      const { data, error: queryError } = await supabase
+        .from("gallery_photos")
+        .select("*")
+        .order("sort_order", { ascending: false });
+      if (queryError) throw queryError;
+      const withUrls = await Promise.all((data ?? []).map(async (photo) => {
+        const { data: signed, error: signedError } = await supabase.storage
+          .from("wedding-photos")
+          .createSignedUrl(photo.storage_path, 60 * 60);
+        if (signedError) return { ...photo, previewUrl: "" };
+        return { ...photo, previewUrl: signed?.signedUrl ?? "" };
+      }));
+      setPhotos(withUrls);
+      onCountsChangeRef.current(withUrls.length, withUrls.filter((photo) => photo.is_published).length);
+    } catch (loadError) {
+      console.error("Falha ao carregar biblioteca:", loadError);
+      setError(loadError instanceof Error ? `Não foi possível carregar a biblioteca: ${loadError.message}` : "Não foi possível carregar a biblioteca. Verifique a ligação e tente novamente.");
+    } finally {
       setIsLoading(false);
-      return;
     }
-    const withUrls = await Promise.all((data ?? []).map(async (photo) => {
-      const { data: signed } = await supabase.storage
-        .from("wedding-photos")
-        .createSignedUrl(photo.storage_path, 60 * 60);
-      return { ...photo, previewUrl: signed?.signedUrl ?? "" };
-    }));
-    setPhotos(withUrls);
-    onCountsChangeRef.current(withUrls.length, withUrls.filter((photo) => photo.is_published).length);
-    setIsLoading(false);
   }, []);
 
   useEffect(() => { void loadPhotos(); }, [loadPhotos]);
@@ -65,65 +68,92 @@ export function AdminPhotoLibrary({ categories, onCountsChange }: Props) {
     setFeedback("");
     setIsUploading(true);
     let uploaded = 0;
-    for (const [index, file] of files.entries()) {
-      setUploadProgress(`A carregar ${index + 1} de ${files.length}…`);
-      if (!file.type.startsWith("image/")) {
-        setError(`${file.name}: apenas ficheiros de imagem são permitidos.`);
-        continue;
+    let failed = 0;
+    try {
+      for (const [index, file] of files.entries()) {
+        setUploadProgress(`A preparar ${index + 1} de ${files.length}: ${file.name}`);
+        if (!file.type.startsWith("image/")) {
+          failed += 1;
+          setError(`${file.name}: apenas ficheiros de imagem são permitidos.`);
+          continue;
+        }
+        if (file.size > MAX_FILE_SIZE) {
+          failed += 1;
+          setError(`${file.name}: o limite por fotografia é 20 MB.`);
+          continue;
+        }
+        const category = categories.find((item) => item.id === uploadCategoryId && item.is_active) ?? categories.find((item) => item.is_active);
+        if (!category) {
+          failed += files.length - index;
+          setError("Active pelo menos um capítulo antes de carregar fotografias.");
+          break;
+        }
+        const extension = file.name.includes(".") ? file.name.split(".").pop()?.toLowerCase() : "jpg";
+        const storagePath = `${category.slug}/${crypto.randomUUID()}.${extension || "jpg"}`;
+        setUploadProgress(`A enviar ${index + 1} de ${files.length}: ${file.name}`);
+        try {
+          const uploadResult = await Promise.race([
+            supabase.storage.from("wedding-photos").upload(storagePath, file, {
+              cacheControl: "3600",
+              contentType: file.type,
+              upsert: false,
+            }),
+            new Promise<never>((_, reject) => {
+              window.setTimeout(() => reject(new Error("O envio demorou demasiado tempo. Verifique a ligação à internet e tente novamente.")), 90000);
+            }),
+          ]);
+          if (uploadResult.error) throw uploadResult.error;
+
+          setUploadProgress(`A registar ${index + 1} de ${files.length}: ${file.name}`);
+          let width: number | null = null;
+          let height: number | null = null;
+          try {
+            const bitmap = await createImageBitmap(file);
+            width = bitmap.width;
+            height = bitmap.height;
+            bitmap.close();
+          } catch {
+            // Image dimensions are optional metadata.
+          }
+          const { error: insertError } = await supabase.from("gallery_photos").insert({
+            category_id: category.id,
+            title: file.name.replace(/\\.[^.]+$/, ""),
+            description: null,
+            storage_path: storagePath,
+            original_filename: file.name,
+            mime_type: file.type,
+            file_size: file.size,
+            width,
+            height,
+            is_featured: false,
+            is_published: false,
+            sort_order: Date.now() + index,
+          });
+          if (insertError) {
+            await supabase.storage.from("wedding-photos").remove([storagePath]);
+            throw insertError;
+          }
+          uploaded += 1;
+        } catch (fileError) {
+          failed += 1;
+          console.error("Falha ao enviar fotografia:", file.name, fileError);
+          const message = fileError instanceof Error ? fileError.message : "Erro inesperado no envio.";
+          setError(`${file.name}: ${message}`);
+        }
       }
-      if (file.size > MAX_FILE_SIZE) {
-        setError(`${file.name}: o limite por fotografia é 20 MB.`);
-        continue;
-      }
-      const category = categories.find((item) => item.id === uploadCategoryId && item.is_active) ?? categories.find((item) => item.is_active);
-      if (!category) {
-        setError("Active pelo menos um capítulo antes de carregar fotografias.");
-        break;
-      }
-      const extension = file.name.includes(".") ? file.name.split(".").pop()?.toLowerCase() : "jpg";
-      const storagePath = `${category.slug}/${crypto.randomUUID()}.${extension || "jpg"}`;
-      const { error: storageError } = await supabase.storage
-        .from("wedding-photos")
-        .upload(storagePath, file, { cacheControl: "3600", contentType: file.type, upsert: false });
-      if (storageError) {
-        setError(`Falha ao carregar ${file.name}: ${storageError.message}`);
-        continue;
-      }
-      let width: number | null = null;
-      let height: number | null = null;
-      try {
-        const bitmap = await createImageBitmap(file);
-        width = bitmap.width;
-        height = bitmap.height;
-        bitmap.close();
-      } catch {
-        // Image dimensions are optional metadata.
-      }
-      const { error: insertError } = await supabase.from("gallery_photos").insert({
-        category_id: category.id,
-        title: file.name.replace(/\.[^.]+$/, ""),
-        description: null,
-        storage_path: storagePath,
-        original_filename: file.name,
-        mime_type: file.type,
-        file_size: file.size,
-        width,
-        height,
-        is_featured: false,
-        is_published: false,
-        sort_order: Date.now() + index,
-      });
-      if (insertError) {
-        await supabase.storage.from("wedding-photos").remove([storagePath]);
-        setError(`O ficheiro ${file.name} foi carregado, mas não foi registado na biblioteca: ${insertError.message}`);
-        continue;
-      }
-      uploaded += 1;
+    } catch (unexpectedError) {
+      console.error("Falha inesperada no carregamento:", unexpectedError);
+      setError(unexpectedError instanceof Error ? unexpectedError.message : "O carregamento foi interrompido. Tente novamente.");
+    } finally {
+      setIsUploading(false);
+      setUploadProgress("");
+      await loadPhotos();
     }
-    setIsUploading(false);
-    setUploadProgress("");
-    if (uploaded) setFeedback(`${uploaded} fotografia(s) adicionada(s) à biblioteca como não publicadas.`);
-    await loadPhotos();
+    if (uploaded > 0) {
+      setFeedback(`${uploaded} fotografia(s) adicionada(s) à biblioteca como não publicadas.${failed ? ` ${failed} ficheiro(s) não foram carregados.` : ""}`);
+    } else if (failed > 0) {
+      setError((current) => current || "Nenhuma fotografia foi carregada. Verifique a ligação e as permissões e tente novamente.");
+    }
   }
 
   function beginEdit(photo: PhotoWithUrl) {
