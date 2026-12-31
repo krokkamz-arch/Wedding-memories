@@ -14,6 +14,20 @@ type Props = {
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  let timeoutId: number | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_, reject) => {
+        timeoutId = window.setTimeout(() => reject(new Error("O envio demorou demasiado tempo. Verifique a ligação à internet e tente novamente.")), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+  }
+}
+
 export function AdminPhotoLibrary({ categories, onCountsChange }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const onCountsChangeRef = useRef(onCountsChange);
@@ -92,16 +106,14 @@ export function AdminPhotoLibrary({ categories, onCountsChange }: Props) {
         const storagePath = `${category.slug}/${crypto.randomUUID()}.${extension || "jpg"}`;
         setUploadProgress(`A enviar ${index + 1} de ${files.length}: ${file.name}`);
         try {
-          const uploadResult = await Promise.race([
+          const uploadResult = await withTimeout(
             supabase.storage.from("wedding-photos").upload(storagePath, file, {
               cacheControl: "3600",
               contentType: file.type,
               upsert: false,
             }),
-            new Promise<never>((_, reject) => {
-              window.setTimeout(() => reject(new Error("O envio demorou demasiado tempo. Verifique a ligação à internet e tente novamente.")), 90000);
-            }),
-          ]);
+            90000,
+          );
           if (uploadResult.error) throw uploadResult.error;
 
           setUploadProgress(`A registar ${index + 1} de ${files.length}: ${file.name}`);
