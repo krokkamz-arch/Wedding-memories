@@ -19,6 +19,7 @@ export function AdminPhotoLibrary({ categories, onCountsChange }: Props) {
   const onCountsChangeRef = useRef(onCountsChange);
   onCountsChangeRef.current = onCountsChange;
   const [photos, setPhotos] = useState<PhotoWithUrl[]>([]);
+  const [uploadCategoryId, setUploadCategoryId] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState("");
@@ -74,7 +75,7 @@ export function AdminPhotoLibrary({ categories, onCountsChange }: Props) {
         setError(`${file.name}: o limite por fotografia é 20 MB.`);
         continue;
       }
-      const category = categories.find((item) => item.is_active);
+      const category = categories.find((item) => item.id === uploadCategoryId && item.is_active) ?? categories.find((item) => item.is_active);
       if (!category) {
         setError("Active pelo menos um capítulo antes de carregar fotografias.");
         break;
@@ -191,7 +192,8 @@ export function AdminPhotoLibrary({ categories, onCountsChange }: Props) {
           <h2 className="mt-1 font-display text-2xl">Biblioteca de fotografias</h2>
           <p className="mt-2 max-w-xl text-sm leading-6 text-[#68756b]">Carregue imagens, organize-as por capítulo e controle o que fica visível no álbum.</p>
         </div>
-        <div>
+        <div className="flex flex-col items-stretch gap-2 sm:items-end">
+          <label className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-[#68756b]">Capítulo para o carregamento<select value={uploadCategoryId || categories.find((item) => item.is_active)?.id || ""} onChange={(event) => setUploadCategoryId(event.target.value)} className="mt-1 block h-9 w-full border border-[#d8d3c5] bg-white px-2 text-xs text-[#183b2e]">{categories.filter((item) => item.is_active).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
           <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={(event) => void uploadFiles(event)} />
           <button type="button" disabled={isUploading || categories.filter((item) => item.is_active).length === 0} onClick={() => inputRef.current?.click()} className="inline-flex h-11 items-center gap-2 bg-[#183b2e] px-5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#28543f] disabled:cursor-not-allowed disabled:opacity-50">
             {isUploading ? <LoaderCircle className="size-4 animate-spin" /> : <UploadCloud className="size-4" />}
