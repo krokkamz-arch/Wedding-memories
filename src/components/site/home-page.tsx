@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Heart, Sparkles } from "lucide-react";
 
 import coverPhoto from "@/assets/juvenal-amina-capa.jpg.asset.json";
@@ -8,9 +9,55 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 import { galleryCategories, wedding } from "@/lib/wedding-content";
 
 export function HomePage() {
+  const navigate = useNavigate();
+  const [categoryCovers, setCategoryCovers] = useState<Record<string, { url: string; count: number }>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadFeaturedCovers() {
+      const { data: categories, error: categoriesError } = await supabase
+        .from("gallery_categories")
+        .select("id, name")
+        .eq("is_active", true);
+      if (categoriesError || !categories?.length) return;
+
+      const categoryIds = new Set(categories.map((category) => category.id));
+      const { data: publishedPhotos, error: photosError } = await supabase
+        .from("gallery_photos")
+        .select("category_id, storage_path, sort_order")
+        .eq("is_published", true)
+        .order("sort_order", { ascending: true });
+      if (photosError || !publishedPhotos) return;
+
+      const visiblePhotos = publishedPhotos.filter((photo) => categoryIds.has(photo.category_id));
+      const grouped = new Map<string, typeof visiblePhotos>();
+      for (const photo of visiblePhotos) {
+        const current = grouped.get(photo.category_id) ?? [];
+        current.push(photo);
+        grouped.set(photo.category_id, current);
+      }
+
+      const covers = await Promise.all(categories.map(async (category) => {
+        const categoryPhotos = grouped.get(category.id) ?? [];
+        const firstPhoto = categoryPhotos[0];
+        if (!firstPhoto) return [category.name, { url: "", count: 0 }] as const;
+        const { data: signed, error: signedError } = await supabase.storage
+          .from("wedding-photos")
+          .createSignedUrl(firstPhoto.storage_path, 60 * 60);
+        return [category.name, { url: signedError ? "" : signed?.signedUrl ?? "", count: categoryPhotos.length }] as const;
+      }));
+
+      if (!cancelled) setCategoryCovers(Object.fromEntries(covers));
+    }
+
+    void loadFeaturedCovers();
+    return () => { cancelled = true; };
+  }, []);
+
   return (
     <div className="min-h-screen overflow-hidden bg-background text-foreground">
       <SiteHeader />
@@ -140,6 +187,9 @@ export function HomePage() {
                 <GalleryCategoryCard
                   key={category.title}
                   {...category}
+                  coverUrl={categoryCovers[category.title]?.url}
+                  photoCount={categoryCovers[category.title]?.count ?? 0}
+                  onSelect={() => navigate({ to: "/galeria" })}
                   className={index % 2 === 1 ? "lg:translate-y-8" : ""}
                 />
               ))}
