@@ -153,7 +153,7 @@ export function AdminPhotoLibrary({ categories, onCountsChange }: Props) {
             width,
             height,
             is_featured: false,
-            is_published: false,
+            is_published: true,
             sort_order: Math.floor(Date.now() / 1000) + index,
           });
           if (insertError) {
