@@ -29,6 +29,13 @@
       "when": 1798700682839,
       "tag": "0003_allow_public_published_wedding_photo_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798701006317,
+      "tag": "0004_remove_public_wedding_photo_file_reads",
+      "breakpoints": true
     }
   ]
 }

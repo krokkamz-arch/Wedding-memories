@@ -1,0 +1,1 @@
+DROP POLICY "Public can read published wedding photo files" ON storage.objects;

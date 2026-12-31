@@ -150,7 +150,7 @@ export function GalleryPage() {
                     <GalleryCategoryCard
                       {...category}
                       tone={index}
-                      coverUrl={categoryPhotos[0]?.previewUrl}
+                      coverUrl={categoryPhotos[0]?.previewUrl ?? ""}
                       photoCount={categoryPhotos.length}
                       selected={activeChapter === category.title}
                       onSelect={() => { setActiveChapter((current) => current === category.title ? null : category.title); setLightboxIndex(null); }}
