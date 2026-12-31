@@ -8,6 +8,8 @@ type GalleryCategoryCardProps = GalleryCategory & {
   className?: string;
   tone?: number;
   selected?: boolean;
+  coverUrl?: string;
+  photoCount?: number;
   onSelect?: () => void;
 };
 
@@ -18,6 +20,8 @@ export function GalleryCategoryCard({
   className,
   tone = 0,
   selected = false,
+  coverUrl,
+  photoCount = 0,
   onSelect,
 }: GalleryCategoryCardProps) {
   return (
@@ -35,14 +39,10 @@ export function GalleryCategoryCard({
       className={cn("gallery-chapter group min-w-0 cursor-pointer rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4", selected && "is-selected", className)}
     >
       <div className="relative">
-        <PhotoPlaceholder
-          label={title}
-          tone={tone}
-          className={cn(
-            "gallery-chapter-image aspect-[4/4.7] rounded-[0.9rem] border-0 shadow-[0_18px_48px_-30px_rgba(20,35,27,0.42)] transition duration-700 ease-out group-hover:-translate-y-2 group-hover:scale-[1.015] group-hover:shadow-[0_28px_58px_-30px_rgba(20,35,27,0.48)] sm:rounded-xl",
-            tone === 4 && "aspect-[5/3.5] sm:aspect-[5/3.6]",
-          )}
-        />
+        <div className={cn("gallery-chapter-image relative aspect-[4/4.7] overflow-hidden rounded-[0.9rem] border-0 bg-card shadow-[0_18px_48px_-30px_rgba(20,35,27,0.42)] transition duration-700 ease-out group-hover:-translate-y-2 group-hover:scale-[1.015] group-hover:shadow-[0_28px_58px_-30px_rgba(20,35,27,0.48)] sm:rounded-xl", tone === 4 && "aspect-[5/3.5] sm:aspect-[5/3.6]")}>
+          {coverUrl ? <img src={coverUrl} alt={`Fotografias do capítulo ${title}`} loading="lazy" className="size-full object-cover" /> : <PhotoPlaceholder label={title} tone={tone} className="size-full border-0" />}
+          {photoCount > 0 && <span className="absolute bottom-3 left-3 rounded-full border border-white/50 bg-black/45 px-3 py-1 text-[0.58rem] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-sm">{photoCount} {photoCount === 1 ? "fotografia" : "fotografias"}</span>}
+        </div>
         <span className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full border border-white/50 bg-background/85 font-display text-sm text-primary shadow-sm backdrop-blur-sm transition-transform duration-500 group-hover:rotate-12">
           {number}
         </span>
@@ -61,7 +61,7 @@ export function GalleryCategoryCard({
         </span>
       </div>
       <p className="mt-3 text-[0.55rem] font-bold uppercase tracking-[0.16em] text-primary/75">
-        {selected ? "Capítulo seleccionado" : "Explorar capítulo"}
+        {selected ? "Capítulo seleccionado" : photoCount ? "Explorar fotografias" : "Explorar capítulo"}
       </p>
     </article>
   );
