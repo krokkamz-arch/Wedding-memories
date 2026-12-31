@@ -91,6 +91,16 @@ function AdminPage() {
 
     setIsLoading(true);
     void (async () => {
+      const { data: claimResult, error: claimError } = await supabase.rpc("claim_first_admin");
+      if (!active) return;
+      if (!claimError && claimResult === "claimed") {
+        setRegistrationMessage("Acesso administrativo confirmado.");
+      } else if (!claimError && claimResult === "admin_already_exists") {
+        setRegistrationMessage("A administração inicial já foi reivindicada.");
+      } else if (!claimError && claimResult === "not_eligible") {
+        setRegistrationMessage("Esta conta não é elegível para a primeira administração.");
+      }
+
       const { data: allowed, error } = await supabase.rpc("has_role", {
         _user_id: userId,
         _role: "admin",
@@ -147,11 +157,6 @@ function AdminPage() {
       setErrorMessage("Não foi possível iniciar sessão. Verifique os dados de acesso.");
     } else {
       setPassword("");
-      const { data: claimResult, error: claimError } = await supabase.rpc("claim_first_admin");
-      if (!claimError && claimResult === "claimed") setRegistrationMessage("Acesso administrativo confirmado.");
-      else if (!claimError && claimResult === "email_not_confirmed") setRegistrationMessage("Confirme o email para reivindicar a administração.");
-      else if (!claimError && claimResult === "admin_already_exists") setRegistrationMessage("A administração inicial já foi reivindicada.");
-      else if (!claimError && claimResult === "not_eligible") setRegistrationMessage("Esta conta não é elegível para a primeira administração.");
     }
     setIsSubmitting(false);
   }
