@@ -22,6 +22,13 @@
       "when": 1798697692767,
       "tag": "0002_create_claim_first_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798700682839,
+      "tag": "0003_allow_public_published_wedding_photo_reads",
+      "breakpoints": true
     }
   ]
 }
