@@ -16,6 +16,8 @@ const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
 export function AdminPhotoLibrary({ categories, onCountsChange }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const onCountsChangeRef = useRef(onCountsChange);
+  onCountsChangeRef.current = onCountsChange;
   const [photos, setPhotos] = useState<PhotoWithUrl[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
@@ -48,9 +50,9 @@ export function AdminPhotoLibrary({ categories, onCountsChange }: Props) {
       return { ...photo, previewUrl: signed?.signedUrl ?? "" };
     }));
     setPhotos(withUrls);
-    onCountsChange(withUrls.length, withUrls.filter((photo) => photo.is_published).length);
+    onCountsChangeRef.current(withUrls.length, withUrls.filter((photo) => photo.is_published).length);
     setIsLoading(false);
-  }, [onCountsChange]);
+  }, []);
 
   useEffect(() => { void loadPhotos(); }, [loadPhotos]);
 
