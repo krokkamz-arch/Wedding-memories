@@ -67,9 +67,19 @@ function AdminPage() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUserId(session?.user.id ?? null);
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      const nextUserId = session?.user.id ?? null;
+
+      // A token refresh is normal during long uploads and when returning from
+      // the Android/iOS file picker. It must not reset the admin UI to login.
+      if (event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+        setUserId((currentUserId) => currentUserId === nextUserId ? currentUserId : nextUserId);
+        return;
+      }
+
+      setUserId(nextUserId);
       setIsAdmin(null);
+      setIsLoading(true);
       setErrorMessage("");
     });
 
