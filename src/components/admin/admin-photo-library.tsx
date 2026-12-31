@@ -154,7 +154,7 @@ export function AdminPhotoLibrary({ categories, onCountsChange }: Props) {
             height,
             is_featured: false,
             is_published: false,
-            sort_order: Date.now() + index,
+            sort_order: Math.floor(Date.now() / 1000) + index,
           });
           if (insertError) {
             await supabase.storage.from("wedding-photos").remove([storagePath]);
