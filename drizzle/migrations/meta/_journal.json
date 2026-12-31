@@ -43,6 +43,13 @@
       "when": 1798701545827,
       "tag": "0005_allow_anon_read_published_wedding_photo_files",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798701878126,
+      "tag": "0006_remove_anonymous_wedding_photo_file_reads",
+      "breakpoints": true
     }
   ]
 }

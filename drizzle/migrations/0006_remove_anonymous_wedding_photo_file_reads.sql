@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Anonymous can read published wedding photo files" ON storage.objects;

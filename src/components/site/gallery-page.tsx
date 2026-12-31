@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Images, LoaderCircle, Sparkles, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 
 import { GalleryCategoryCard } from "@/components/site/gallery-category-card";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { supabase } from "@/integrations/supabase/client";
+import { getPublicGallery } from "@/lib/public-gallery.functions";
+import type { PublicPhoto } from "@/lib/public-gallery.server";
 import { galleryCategories, wedding } from "@/lib/wedding-content";
 
 const cardLayouts = [
@@ -16,16 +18,8 @@ const cardLayouts = [
   "sm:col-span-2 lg:col-span-2",
 ];
 
-type PublicPhoto = {
-  id: string;
-  category_id: string;
-  title: string | null;
-  description: string | null;
-  storage_path: string;
-  previewUrl: string;
-};
-
 export function GalleryPage() {
+  const fetchGallery = useServerFn(getPublicGallery);
   const [activeChapter, setActiveChapter] = useState<string | null>(null);
   const [photos, setPhotos] = useState<PublicPhoto[]>([]);
   const [categoryIds, setCategoryIds] = useState<Record<string, string>>({});
@@ -40,56 +34,23 @@ export function GalleryPage() {
       setIsLoading(true);
       setLoadError("");
 
-      const { data: categories, error: categoriesError } = await supabase
-        .from("gallery_categories")
-        .select("id, name, is_active")
-        .eq("is_active", true);
-
-      if (categoriesError) {
-        if (!cancelled) {
-          setLoadError("Não foi possível carregar os capítulos neste momento.");
-          setIsLoading(false);
-        }
-        return;
-      }
-
-      const activeCategories = categories ?? [];
-      const ids = Object.fromEntries(activeCategories.map((category) => [category.name, category.id]));
-
-      const { data: publishedPhotos, error: photosError } = await supabase
-        .from("gallery_photos")
-        .select("id, category_id, title, description, storage_path")
-        .eq("is_published", true)
-        .order("sort_order", { ascending: true });
-
-      if (photosError) {
-        if (!cancelled) {
-          setCategoryIds(ids);
-          setLoadError("Não foi possível carregar as fotografias neste momento.");
-          setIsLoading(false);
-        }
-        return;
-      }
-
-      const visibleCategoryIds = new Set(activeCategories.map((category) => category.id));
-      const photoRows = (publishedPhotos ?? []).filter((photo) => visibleCategoryIds.has(photo.category_id));
-      const withUrls = await Promise.all(photoRows.map(async (photo) => {
-        const { data } = await supabase.storage
-          .from("wedding-photos")
-          .createSignedUrl(photo.storage_path, 60 * 60);
-        return { ...photo, previewUrl: data?.signedUrl ?? "" };
-      }));
-
-      if (!cancelled) {
-        setCategoryIds(ids);
-        setPhotos(withUrls.filter((photo) => photo.previewUrl));
-        setIsLoading(false);
+      try {
+        const gallery = await fetchGallery();
+        if (cancelled) return;
+        setCategoryIds(gallery.categoryIds);
+        setPhotos(gallery.photos);
+        if (gallery.failed === "categories") setLoadError("Não foi possível carregar os capítulos neste momento.");
+        if (gallery.failed === "photos") setLoadError("Não foi possível carregar as fotografias neste momento.");
+      } catch {
+        if (!cancelled) setLoadError("Não foi possível carregar as fotografias neste momento.");
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
     }
 
     void loadPublicGallery();
     return () => { cancelled = true; };
-  }, []);
+  }, [fetchGallery]);
 
   const selectedChapter = galleryCategories.find((category) => category.title === activeChapter);
   const selectedCategoryId = selectedChapter ? categoryIds[selectedChapter.title] : undefined;
