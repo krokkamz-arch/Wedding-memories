@@ -14,6 +14,21 @@ type Props = {
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
+function describeUploadError(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === "string" && error.trim()) return error;
+  if (error && typeof error === "object") {
+    const detail = error as { message?: unknown; error?: unknown; statusCode?: unknown; status?: unknown; code?: unknown; details?: unknown; hint?: unknown };
+    const parts = [detail.message, detail.error, detail.details, detail.hint]
+      .filter((part): part is string => typeof part === "string" && part.trim().length > 0);
+    const code = detail.statusCode ?? detail.status ?? detail.code;
+    if (code !== undefined) parts.push(`código ${String(code)}`);
+    if (parts.length) return parts.join(" — ");
+    try { return JSON.stringify(error); } catch { return "Erro desconhecido devolvido pelo serviço de armazenamento."; }
+  }
+  return "Erro desconhecido devolvido pelo serviço de armazenamento.";
+}
+
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
   let timeoutId: number | undefined;
   try {
@@ -149,13 +164,13 @@ export function AdminPhotoLibrary({ categories, onCountsChange }: Props) {
         } catch (fileError) {
           failed += 1;
           console.error("Falha ao enviar fotografia:", file.name, fileError);
-          const message = fileError instanceof Error ? fileError.message : "Erro inesperado no envio.";
+          const message = describeUploadError(fileError);
           setError(`${file.name}: ${message}`);
         }
       }
     } catch (unexpectedError) {
       console.error("Falha inesperada no carregamento:", unexpectedError);
-      setError(unexpectedError instanceof Error ? unexpectedError.message : "O carregamento foi interrompido. Tente novamente.");
+      setError(describeUploadError(unexpectedError));
     } finally {
       setIsUploading(false);
       setUploadProgress("");
