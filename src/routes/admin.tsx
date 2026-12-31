@@ -406,6 +406,11 @@ function AdminPage() {
                   {errorMessage}
                 </p>
               )}
+              {registrationMessage && (
+                <p role="status" aria-live="polite" className="border-l-2 border-[#52765c] bg-[#52765c]/5 px-3 py-2 text-xs leading-5 text-[#42634b]">
+                  {registrationMessage}
+                </p>
+              )}
 
               <button
                 type="submit"
@@ -427,6 +432,11 @@ function AdminPage() {
 
           {errorMessage && signedInWithoutAccess && (
             <p role="alert" className="mt-4 text-xs leading-5 text-[#8b493d]">{errorMessage}</p>
+          )}
+          {registrationMessage && signedInWithoutAccess && (
+            <p role="status" aria-live="polite" className="mt-4 border-l-2 border-[#52765c] bg-[#52765c]/5 px-3 py-2 text-xs leading-5 text-[#42634b]">
+              {registrationMessage}
+            </p>
           )}
 
           <p className="mt-8 border-t border-[#e5e0d4] pt-5 text-[0.65rem] leading-5 text-[#8b9388]">
