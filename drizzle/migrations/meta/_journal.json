@@ -15,6 +15,13 @@
       "when": 1798646496410,
       "tag": "0001_restrict_wedding_photo_file_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798697692767,
+      "tag": "0002_create_claim_first_admin",
+      "breakpoints": true
     }
   ]
 }
