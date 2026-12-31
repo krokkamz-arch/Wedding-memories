@@ -24,6 +24,20 @@ import { AdminPhotoLibrary } from "@/components/admin/admin-photo-library";
 
 type GalleryCategory = Tables<"gallery_categories">;
 
+async function withAdminTimeout<T>(promise: PromiseLike<T>, timeoutMs: number, label: string): Promise<T> {
+  let timeoutId: number | undefined;
+  try {
+    return await Promise.race([
+      Promise.resolve(promise),
+      new Promise<T>((_, reject) => {
+        timeoutId = window.setTimeout(() => reject(new Error(label)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+  }
+}
+
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
@@ -94,58 +108,79 @@ function AdminPage() {
 
     if (!userId) {
       setIsAdmin(false);
+      setIsLoading(false);
       return () => {
         active = false;
       };
     }
 
     setIsLoading(true);
+    setErrorMessage("");
     void (async () => {
-      const { data: claimResult, error: claimError } = await supabase.rpc("claim_first_admin");
-      if (!active) return;
-      if (!claimError && claimResult === "claimed") {
-        setRegistrationMessage("Acesso administrativo confirmado.");
-      } else if (!claimError && claimResult === "admin_already_exists") {
-        setRegistrationMessage("A administração inicial já foi reivindicada.");
-      } else if (!claimError && claimResult === "not_eligible") {
-        setRegistrationMessage("Esta conta não é elegível para a primeira administração.");
-      }
+      try {
+        // Check an existing admin first. The first-admin claim is only a
+        // bootstrap fallback, not a prerequisite on every session restore.
+        let roleResult = await withAdminTimeout(
+          supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
+          15000,
+          "A validação de permissões demorou demasiado tempo. Verifique a ligação e actualize a página.",
+        );
+        if (!active) return;
 
-      const { data: allowed, error } = await supabase.rpc("has_role", {
-        _user_id: userId,
-        _role: "admin",
-      });
+        if (!roleResult.error && !roleResult.data) {
+          const claimResult = await withAdminTimeout(
+            supabase.rpc("claim_first_admin"),
+            15000,
+            "A validação inicial de administrador demorou demasiado tempo. Tente novamente.",
+          );
+          if (!active) return;
+          if (!claimResult.error && claimResult.data === "claimed") {
+            setRegistrationMessage("Acesso administrativo confirmado.");
+          } else if (!claimResult.error && claimResult.data === "admin_already_exists") {
+            setRegistrationMessage("A administração inicial já foi reivindicada.");
+          } else if (!claimResult.error && claimResult.data === "not_eligible") {
+            setRegistrationMessage("Esta conta não é elegível para a primeira administração.");
+          }
+          roleResult = await withAdminTimeout(
+            supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
+            15000,
+            "A validação de permissões demorou demasiado tempo. Verifique a ligação e actualize a página.",
+          );
+        }
 
-      if (!active) return;
+        if (!active) return;
+        if (roleResult.error || !roleResult.data) {
+          setIsAdmin(false);
+          if (roleResult.error) setErrorMessage(`Não foi possível validar as permissões: ${roleResult.error.message}`);
+          setIsLoading(false);
+          return;
+        }
 
-      if (error || !allowed) {
+        setIsAdmin(true);
+        const [allPhotos, publicPhotos, categoryResult] = await withAdminTimeout(
+          Promise.all([
+            supabase.from("gallery_photos").select("id", { count: "exact", head: true }),
+            supabase.from("gallery_photos").select("id", { count: "exact", head: true }).eq("is_published", true),
+            supabase.from("gallery_categories").select("*").order("sort_order", { ascending: true }),
+          ]),
+          20000,
+          "A sessão foi validada, mas os dados do painel demoraram demasiado tempo a carregar. Actualize a página.",
+        );
+
+        if (!active) return;
+        setPhotoCount(allPhotos.count ?? 0);
+        setPublishedCount(publicPhotos.count ?? 0);
+        if (categoryResult.data) setCategories(categoryResult.data);
+        if (allPhotos.error || publicPhotos.error || categoryResult.error) {
+          setErrorMessage("O acesso está autorizado, mas alguns dados não puderam ser carregados.");
+        }
+      } catch (authError) {
+        if (!active) return;
         setIsAdmin(false);
-        setIsLoading(false);
-        if (error) setErrorMessage("Não foi possível validar as permissões desta conta.");
-        return;
+        setErrorMessage(authError instanceof Error ? authError.message : "Não foi possível verificar o acesso. Verifique a ligação e tente novamente.");
+      } finally {
+        if (active) setIsLoading(false);
       }
-
-      setIsAdmin(true);
-      const [allPhotos, publicPhotos, categoryResult] = await Promise.all([
-        supabase.from("gallery_photos").select("id", { count: "exact", head: true }),
-        supabase
-          .from("gallery_photos")
-          .select("id", { count: "exact", head: true })
-          .eq("is_published", true),
-        supabase
-          .from("gallery_categories")
-          .select("*")
-          .order("sort_order", { ascending: true }),
-      ]);
-
-      if (!active) return;
-      setPhotoCount(allPhotos.count ?? 0);
-      setPublishedCount(publicPhotos.count ?? 0);
-      if (categoryResult.data) setCategories(categoryResult.data);
-      if (allPhotos.error || publicPhotos.error || categoryResult.error) {
-        setErrorMessage("O acesso está autorizado, mas alguns dados não puderam ser carregados.");
-      }
-      setIsLoading(false);
     })();
 
     return () => {
